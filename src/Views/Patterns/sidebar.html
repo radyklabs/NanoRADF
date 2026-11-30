@@ -1,0 +1,20 @@
+{{-- Pattern: sidebar. Needs: $logo, $logoHref, $items (label/href/icon/active), $collapsed, $footer. --}}
+@php
+    $logo      = $logo ?? '';
+    $logoHref  = $logoHref ?? '/';
+    $items     = $items ?? [];
+    $collapsed = $collapsed ?? false;
+    $footer    = $footer ?? '';
+@endphp
+<aside class="sidebar{{ $collapsed ? ' sidebar--collapsed' : '' }}" data-sidebar>
+@if($logo !== '')<a class="sidebar__logo" href="{{ $logoHref }}">{{! $logo !}}</a>@endif
+<nav class="sidebar__nav sidNav" aria-label="Sidebar">
+@foreach($items as $item)
+<a class="sidebar__link {{ !empty($item['active']) ? 'sidebar__link--active' : '' }}" href="{{ $item['href'] ?? '#' }}" @if(!empty($item['active']))aria-current="page" @endif @if($collapsed)aria-label="{{ $item['label'] ?? '' }}" @endif>
+@if(!empty($item['icon']))<span class="sidebar__icon" aria-hidden="true">{{! $item['icon'] !}}</span>@endif
+@if(!$collapsed)<span class="sidebar__label">{{ $item['label'] ?? '' }}</span>@endif
+</a>
+@endforeach
+</nav>
+@if($footer !== '')<div class="sidebar__footer">{{! $footer !}}</div>@endif
+</aside>

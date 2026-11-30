@@ -1,0 +1,33 @@
+{{-- Pattern: site header. Needs: $brand, $nav (items), $sticky, $showSearch, $showThemeToggle, $ctaLabel, $ctaHref. --}}
+@php
+    $brand          = $brand ?? 'NanoRADF';
+    $nav            = $nav ?? [];
+    $sticky         = $sticky ?? false;
+    $showSearch     = $showSearch ?? false;
+    $showThemeToggle= $showThemeToggle ?? true;
+    $ctaLabel       = $ctaLabel ?? '';
+    $ctaHref        = $ctaHref ?? '';
+@endphp
+<header class="header{{ $sticky ? ' header--sticky' : '' }}" data-header>
+<div class="header__inner container flex items-center justify-between gap-4">
+<a class="header__brand" href="/">{{ $brand }}</a>
+@if(count($nav))
+<nav class="header__nav nav" aria-label="Primary">
+@foreach($nav as $item)
+<a class="nav__item {{ !empty($item['active']) ? 'nav__item--active' : '' }}" href="{{ $item['href'] ?? '#' }}" @if(!empty($item['active']))aria-current="page" @endif>{{ $item['label'] ?? '' }}</a>
+@endforeach
+</nav>
+@endif
+<div class="header__actions flex items-center gap-2">
+@if($showSearch)
+@include('Elements.search-box', ['placeholder' => 'Search…', 'name' => 'q'])
+@endif
+@if($showThemeToggle)
+@include('Elements.theme-toggle', ['label' => 'Toggle theme', 'id' => 'hdr-theme'])
+@endif
+@if($ctaLabel !== '')
+<a class="button button--primary button--sm" href="{{ $ctaHref }}">{{ $ctaLabel }}</a>
+@endif
+</div>
+</div>
+</header>

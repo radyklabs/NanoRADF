@@ -1,0 +1,36 @@
+{{-- Pattern: site footer. Needs: $logo, $description, $sections (title/links), $socialLinks, $copyright. --}}
+@php
+    $logo        = $logo ?? '';
+    $description = $description ?? '';
+    $sections    = $sections ?? [];
+    $socialLinks = $socialLinks ?? [];
+    $copyright   = $copyright ?? '© '.date('Y');
+@endphp
+<footer class="footer">
+<div class="footer__inner container flex flex-col gap-5">
+@if($logo !== '' || $description !== '')
+<div class="footer__brand">
+@if($logo !== '')<div class="footer__logo">{{! $logo !}}</div>@endif
+@if($description !== '')<p class="muted">{{ $description }}</p>@endif
+</div>
+@endif
+@if(count($sections))
+<div class="footer__sections flex flex-wrap gap-8">
+@foreach($sections as $section)
+<div class="footer__section">
+@if(!empty($section['title']))<h4 class="footer__section-title">{{ $section['title'] }}</h4>@endif
+<ul class="footer__links">
+@foreach($section['links'] ?? [] as $link)
+<li><a class="footer__link" href="{{ $link['href'] ?? '#' }}">{{ $link['label'] ?? '' }}</a></li>
+@endforeach
+</ul>
+</div>
+@endforeach
+</div>
+@endif
+@if(count($socialLinks))
+<div class="footer__social">@include('Components.social-links', ['links' => $socialLinks])</div>
+@endif
+<div class="footer__bottom muted">{{ $copyright }}</div>
+</div>
+</footer>

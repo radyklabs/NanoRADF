@@ -1,0 +1,15 @@
+{{-- User menu. Needs: $name, $email, $items, $id. Behavior: Wave E dropdown.js. --}}
+@php
+    $name=$name??'User'; $email=$email??''; $items=$items??[]; $id=$id??'um';
+@endphp
+<div class="dropdown user-menu" data-dropdown data-align="end" @if($id !== '')id="{{ $id }}" @endif>
+<button type="button" class="user-menu__trigger button button--ghost" data-dropdown-trigger aria-haspopup="menu" aria-expanded="false">
+<span class="user-menu__name">{{ $name }}</span>
+</button>
+<div class="dropdown__content user-menu__content" role="menu" data-dropdown-content style="display:none;">
+@if($email !== '')<div class="dropdown__label">{{ $email }}</div>@endif
+@foreach($items as $item)
+<button type="button" class="dropdown__item" role="menuitem" data-user-item>{{ $item['label'] ?? '' }}</button>
+@endforeach
+</div>
+</div>

@@ -1,0 +1,9 @@
+{{-- Card. Needs: $title, $body, $footer, $variant. --}}
+@php
+    $title=$title??''; $body=$body??''; $footer=$footer??''; $variant=$variant??'';
+@endphp
+<article class="card {{ $variant !== '' ? 'card--'.$variant : '' }}">
+@if($title !== '')<div class="card__header"><h3>{{ $title }}</h3></div>@endif
+@if($body !== '')<div class="card__body">{{! $body !}}</div>@endif
+@if($footer !== '')<div class="card__footer">{{! $footer !}}</div>@endif
+</article>

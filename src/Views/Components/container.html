@@ -1,0 +1,5 @@
+{{-- Container. Needs: $as, $fluid. --}}
+@php
+    $as = $as ?? 'div'; $fluid = $fluid ?? false;
+@endphp
+<{{ $as }} class="container {{ $fluid ? 'container--fluid' : '' }}"></{{ $as }}>

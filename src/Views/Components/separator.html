@@ -1,0 +1,9 @@
+{{-- Separator. Needs: $withText, $vertical. --}}
+@php
+    $withText=$withText??''; $vertical=$vertical??false;
+@endphp
+@if($withText !== '')
+<div class="separator separator--labelled"><span>{{ $withText }}</span></div>
+@else
+<{{ $vertical ? 'div' : 'hr' }} class="separator {{ $vertical ? 'separator--vertical' : '' }}" aria-hidden="true">
+@endif

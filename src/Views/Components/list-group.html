@@ -1,0 +1,12 @@
+{{-- List group. Needs: $items (label/meta/href). --}}
+@php
+    $items = $items ?? [];
+@endphp
+<div class="list-group" role="list">
+@foreach($items as $i => $item)
+<div class="list-group__item" role="listitem">
+<span>{{ $item['label'] ?? '' }}</span>
+@if(isset($item['meta']) && $item['meta'] !== '')<span class="muted">{{ $item['meta'] }}</span>@endif
+</div>
+@endforeach
+</div>

@@ -1,0 +1,8 @@
+{{-- Color picker. Needs: $value. Behavior: Wave E. --}}
+@php
+    $value=$value??'#3b82f6';
+@endphp
+<div class="color-picker" data-color-picker>
+<span class="color-swatch" style="background:{{ $value }}"></span>
+<input type="color" class="color-picker__input" value="{{ $value }}" data-color-picker-input aria-label="Pick color">
+</div>

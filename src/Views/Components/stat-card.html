@@ -1,0 +1,9 @@
+{{-- Stat card. Needs: $label, $value, $delta, $trend. --}}
+@php
+    $label=$label??''; $value=$value??''; $delta=$delta??''; $trend=$trend??'';
+@endphp
+<div class="stat-card surface">
+<div class="stat-card__label muted">{{ $label }}</div>
+<div class="stat-card__value">{{ $value }}</div>
+@if($delta !== '')<div class="stat-card__delta {{ $trend === 'down' ? 'text-danger' : 'text-success' }}">{{ $delta }}</div>@endif
+</div>

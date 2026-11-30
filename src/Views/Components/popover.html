@@ -1,0 +1,8 @@
+{{-- Popover. Needs: $trigger, $content, $id. Behavior: Wave E tooltip.js (shared). --}}
+@php
+    $trigger=$trigger??''; $content=$content??''; $id=$id??'pop';
+@endphp
+<div class="popover" data-popover id="{{ $id }}">
+<button type="button" class="popover__trigger" data-popover-trigger aria-expanded="false" aria-controls="{{ $id }}-panel">{{ $trigger }}</button>
+<div id="{{ $id }}-panel" class="popover__panel" data-popover-panel role="dialog" aria-hidden="true">{{ $content }}</div>
+</div>

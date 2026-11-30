@@ -1,0 +1,13 @@
+{{-- Stepper. Needs: $steps (label/state), $current. --}}
+@php
+    $steps=$steps??[]; $current=$current??1;
+@endphp
+<ol class="stepper" role="list">
+@foreach($steps as $i => $step)
+@php($n=$i+1; $state=$n<$current?'done':($n==$current?'current':'todo'));
+<li class="stepper__step stepper__step--{{ $state }}" aria-current="{{ $n == $current ? 'step' : 'false' }}">
+<span class="stepper__num">{{ $n }}</span>
+<span class="stepper__label">{{ $step['label'] ?? $step }}</span>
+</li>
+@endforeach
+</ol>

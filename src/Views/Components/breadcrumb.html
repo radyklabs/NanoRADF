@@ -1,0 +1,9 @@
+{{-- Breadcrumb. Needs: $items (label/href). --}}
+@php
+    $items=$items??[];
+@endphp
+<nav class="breadcrumb" aria-label="Breadcrumb">
+@foreach($items as $i => $item)
+<span class="breadcrumb__item @if($i === count($items)-1)breadcrumb__item--current @endif">{{ $item['label'] ?? '' }}</span>
+@endforeach
+</nav>

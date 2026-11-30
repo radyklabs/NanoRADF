@@ -1,0 +1,7 @@
+{{-- Iframe. Needs: $src, $title, $aspect. --}}
+@php
+    $src=$src??''; $title=$title??'Embedded content'; $aspect=$aspect??'16-9';
+@endphp
+@if($src !== '')
+<iframe class="iframe aspect-ratio--{{ $aspect }}" src="{{ $src }}" title="{{ $title }}" loading="lazy" sandbox="allow-scripts"></iframe>
+@endif

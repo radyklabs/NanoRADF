@@ -1,0 +1,8 @@
+{{-- Hover card. Needs: $trigger, $content, $id. Behavior: Wave E tooltip.js (shared). --}}
+@php
+    $trigger=$trigger??''; $content=$content??''; $id=$id??'hc';
+@endphp
+<div class="hover-card" data-hover-card id="{{ $id }}">
+<button type="button" class="hover-card__trigger" data-hover-card-trigger aria-describedby="{{ $id }}-panel" aria-expanded="false">{{ $trigger }}</button>
+<div id="{{ $id }}-panel" class="popover__panel hover-card__panel" role="tooltip" hidden>{{ $content }}</div>
+</div>

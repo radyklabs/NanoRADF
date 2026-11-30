@@ -1,0 +1,13 @@
+{{-- Nav menu. Needs: $items, $variant. --}}
+@php
+    $items=$items??[]; $variant=$variant??'horizontal';
+@endphp
+<nav class="nav-menu nav-menu--{{ $variant }}" aria-label="Menu">
+<ul class="nav-menu__list">
+@foreach($items as $item)
+<li class="nav-menu__item">
+@if(isset($item['href']) && $item['href'] !== '')<a class="nav-menu__link {{ !empty($item['active']) ? 'nav-menu__link--active' : '' }}" href="{{ $item['href'] }}" @if(!empty($item['active']))aria-current="page" @endif>{{ $item['label'] ?? '' }}</a>@else<span class="nav-menu__link">{{ $item['label'] ?? '' }}</span>@endif
+</li>
+@endforeach
+</ul>
+</nav>

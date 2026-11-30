@@ -1,0 +1,16 @@
+{{-- Chart. Needs: $type, $labels, $values. A zero-dep canvas/SVG plot is a
+ * ponytail: upgrade (no chart lib allowed by NFR-1); renders a labelled
+ * placeholder sized for the grid slot. --}}
+@php
+    $type   = $type ?? 'bar';
+    $labels = $labels ?? [];
+    $values = $values ?? [];
+@endphp
+<div class="chart chart--{{ $type }}" data-chart data-chart-type="{{ $type }}" data-ponytail="upgrade path: zero-dep SVG/canvas plot" role="img" aria-label="{{ $type }} chart">
+@foreach($labels as $i => $label)
+<div class="chart__series" data-chart-value="{{ $values[$i] ?? 0 }}">
+<span class="chart__value">{{ $values[$i] ?? 0 }}</span>
+<span class="chart__label muted">{{ $label }}</span>
+</div>
+@endforeach
+</div>

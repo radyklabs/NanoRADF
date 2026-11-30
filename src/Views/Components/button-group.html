@@ -1,0 +1,9 @@
+{{-- Button group. Needs: $buttons (label/tone/href). --}}
+@php
+    $buttons=$buttons??[];
+@endphp
+<div class="button-group">
+@foreach($buttons as $b)
+<button type="button" class="button button--{{ $b['tone'] ?? 'secondary' }}">{{ $b['label'] ?? '' }}</button>
+@endforeach
+</div>

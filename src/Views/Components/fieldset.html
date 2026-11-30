@@ -1,0 +1,8 @@
+{{-- Fieldset. Needs: $legend, $children. --}}
+@php
+    $legend = $legend ?? ''; $children = $children ?? '';
+@endphp
+<fieldset>
+@if($legend !== '')<legend>{{ $legend }}</legend>@endif
+{{! $children !}}
+</fieldset>

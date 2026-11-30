@@ -1,0 +1,9 @@
+{{-- Social links. Needs: $links (name/href). --}}
+@php
+    $links = $links ?? [];
+@endphp
+<div class="social-links flex gap-2">
+@foreach($links as $link)
+<a class="social-links__item" href="{{ $link['href'] ?? '' }}" aria-label="{{ $link['name'] ?? 'Link' }}">{{ $link['name'] ?? '' }}</a>
+@endforeach
+</div>

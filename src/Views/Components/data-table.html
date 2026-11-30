@@ -1,0 +1,16 @@
+{{-- Data table (sortable). Needs: $head, $rows, $variant. Sort behavior ponytail: JS. --}}
+@php
+    $head=$head??[]; $rows=$rows??[]; $variant=$variant??'striped';
+@endphp
+<div class="data-table-wrap">
+<table class="table table--{{ $variant }}" data-sortable>
+@if(count($head))
+<thead><tr>@foreach($head as $h)<th scope="col" data-sortable-col>{{ $h['label'] ?? $h }}</th>@endforeach</tr></thead>
+@endif
+<tbody>
+@foreach($rows as $row)
+<tr>@foreach($row as $cell)<td>{{ $cell }}</td>@endforeach</tr>
+@endforeach
+</tbody>
+</table>
+</div>

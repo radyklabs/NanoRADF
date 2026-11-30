@@ -1,0 +1,7 @@
+{{-- Range slider. Needs: $name, $min, $max, $value, $dual. --}}
+@php
+    $name=$name??'range'; $min=$min??0; $max=$max??100; $value=$value??0; $dual=$dual??false;
+@endphp
+<div class="range-slider" data-range @if($dual)data-range-dual @endif>
+<input type="range" name="{{ $name }}" min="{{ $min }}" max="{{ $max }}" value="{{ $value }}" @if($dual)data-range-second @endif>
+</div>

@@ -1,0 +1,17 @@
+{{-- Accordion. Needs: $items (title/body), $id. Behavior: Wave E accordion.js. --}}
+@php
+    $items=$items??[]; $id=$id??'';
+@endphp
+<div class="accordion" data-accordion @if($id !== '')id="{{ $id }}" @endif>
+@foreach($items as $i => $item)
+@php($pid=$id.$i; $open=!empty($item['open']));
+<h3 class="accordion__heading">
+<button type="button" class="accordion__trigger" data-accordion-trigger data-accordion-target="{{ $pid }}" aria-expanded="{{ $open ? 'true':'false' }}" aria-controls="{{ $pid }}" id="acc-h-{{ $pid }}">
+{{ $item['title'] ?? '' }}
+</button>
+</h3>
+<div id="{{ $pid }}" class="accordion__panel" role="region" aria-labelledby="acc-h-{{ $pid }}" @if(!$open)hidden @endif>
+<div class="accordion__body">{{ $item['body'] ?? '' }}</div>
+</div>
+@endforeach
+</div>

@@ -1,0 +1,8 @@
+{{-- Toast. Needs: $message, $tone. Behavior: Wave E toast.js. --}}
+@php
+    $message=$message??''; $tone=$tone??'success';
+@endphp
+<div class="toast alert alert--{{ $tone }}" data-toast role="alert">
+<span class="toast__message">{{ $message }}</span>
+<button type="button" class="toast__close" data-toast-dismiss aria-label="Dismiss">&times;</button>
+</div>

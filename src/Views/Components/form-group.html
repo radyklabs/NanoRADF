@@ -1,0 +1,9 @@
+{{-- Form group. Needs: $label, $name, $children, $error. --}}
+@php
+    $label=$label??''; $name=$name??''; $children=$children??''; $error=$error??'';
+@endphp
+<div class="form-group">
+@if($label !== '')<label for="fg-{{ $name }}">{{ $label }}</label>@endif
+{{! $children !}}
+@if($error !== '')<div class="error" role="alert">{{ $error }}</div>@endif
+</div>

@@ -1,0 +1,18 @@
+{{-- Carousel. Needs: $slides (image/caption), $id. Behavior: Wave E carousel.js. --}}
+@php
+    $slides=$slides??[]; $id=$id??'';
+@endphp
+<div class="carousel" data-carousel @if($id !== '')id="{{ $id }}" @endif aria-roledescription="carousel" aria-label="Carousel">
+<div class="carousel__viewport">
+@foreach($slides as $i => $slide)
+<div class="carousel__slide @if($i>0)'carousel__slide--hidden' @endif" role="group" aria-roledescription="slide" aria-label="{{ $i+1 }} of {{ count($slides) }}">
+@if(!empty($slide['image']))<img src="{{ $slide['image'] }}" alt="{{ $slide['alt'] ?? $slide['caption'] ?? '' }}">@endif
+@if(!empty($slide['caption']))<div class="carousel__caption">{{ $slide['caption'] }}</div>@endif
+</div>
+@endforeach
+</div>
+<div class="carousel__controls">
+<button type="button" class="button button--ghost carousel__prev" data-carousel-prev aria-label="Previous slide">←</button>
+<button type="button" class="button button--ghost carousel__next" data-carousel-next aria-label="Next slide">→</button>
+</div>
+</div>

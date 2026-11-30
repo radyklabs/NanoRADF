@@ -1,0 +1,7 @@
+{{-- Rich editor. A real editor needs a WYSIWYG lib (NFR-1 zero-dep) → ponytail: scaffold. --}}
+@php
+    $name=$name??'editor'; $content=$content??'';
+@endphp
+<div class="rich-editor" data-rich-editor data-ponytail="upgrade path: integrate a zero-dep WYSIWYG">
+<textarea class="rich-editor__source" name="{{ $name }}">{{ $content }}</textarea>
+</div>

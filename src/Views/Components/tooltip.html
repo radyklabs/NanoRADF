@@ -1,0 +1,8 @@
+{{-- Tooltip. Needs: $label, $content, $id. Behavior: Wave E tooltip.js. --}}
+@php
+    $label=$label??''; $content=$content??''; $id=$id??'tip';
+@endphp
+<span class="tooltip" data-tooltip id="{{ $id }}">
+{{ $label }}
+<span class="tooltip__content" role="tooltip" id="{{ $id }}-content">{{ $content }}<span class="tooltip__arrow"></span></span>
+</span>

@@ -108,7 +108,12 @@ Drip compiles `.html` templates to PHP under `storage/cache/views/` and renders 
 - To build HTML by hand inside an expression, escape only the data and keep the markup in a raw block: `{{! '<b>'.htmlspecialchars($name, ENT_QUOTES, 'UTF-8').'</b>' !}}`.
 - `{{-- … --}}` is a Drip comment (dropped at compile). A directive or echo written inside an HTML comment (`<!-- @yield('content') -->`) is unwrapped and compiled, so templates stay previewable.
 - Unknown `@word` sequences are left untouched (CSS `@media`, `user@host`).
-- `@section('content')` overrides the rendered child body for that slot; `@extend` and the third `render(..., $layout)` argument override accordingly.
+- `@section('content')` overrides the rendered child body for that slot; `@extends` and the third `render(..., $layout)` argument override accordingly. `@extends` may name a theme layout file (`index`) as well as an app/module/system view — it falls back to the active theme when the name is not a view. `@section`/`@yield` only matter inside a layout; a section opened in a view that renders without a layout is not printed anywhere (by design).
+- `@include('name', $data)` passes the second argument (a literal array, a variable, or any expression) to the included view; the included view also inherits the caller's variables as defaults. A `)` inside a quoted string in the argument does not end it.
+- `@style … @endstyle` / `@script … @endscript` wrap their content in a `<style>`/`<script>` tag. Write the inner content only; any `<style>`/`<script>` markup inside is stripped so content cannot break out.
+- `@enqueueStyles`/`@enqueueScripts` echo the face asset tags — identical to the auto-injected `{{!$head!}}`/`{{!$foot!}}` variables. Use them when rendering a view manually (without `ViewsService::render`) or when you need the tags outside `<head>`/`<body>`.
+- `@class` accepts a list, a `name => enabled` map, or a plain `"a b c"` string.
+- `@php … @endphp` runs real PHP; Drip directives are not compiled inside it.
 - Compiled cache invalidates on the source file mtime; clear `storage/cache/views/` to force a recompile.
 - Think about the target diff before writing: prefer rehearsing/verifying the idea; apply slowly and carefully, never reckless bulk rewrites.
 - Preserve working behaviour: when simplifying/refactoring, keep a failing-before / passing-after record so an equivalent guarantee is shown, not assumed.

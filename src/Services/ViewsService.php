@@ -244,6 +244,23 @@ final class ViewsService
     }
 
     /**
+     * Resolve a layout name to a file inside the active theme folder.
+     * --
+     * Public counterpart of `resolveThemeLayoutByName`, used by Drip's
+     * `@extends` fallback and by user code that references a theme layout by
+     * file name (without the `.html` extension).
+     *
+     * @since  0.0.2
+     * @param  string      $layout  Layout file name, no extension.
+     * @param  string      $surface `public` or `private`.
+     * @return string Absolute path to `<theme>/<layout>.html`.
+     */
+    public static function themeLayoutPath (string $layout, string $surface = 'public'): string
+    {
+        return self::resolveThemeLayoutByName ($layout, $surface);
+    }
+
+    /**
      * Build the error shown when a view file is missing.
      *
      * @since  0.0.1
@@ -253,6 +270,6 @@ final class ViewsService
      */
     private static function missing (string $name, string $path): \RuntimeException
     {
-            return new \RuntimeException ('view_missing', 500);
+            return new \RuntimeException ('view_missing: '.$path, 500);
     }
 }

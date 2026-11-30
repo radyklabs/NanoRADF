@@ -8,7 +8,7 @@ $common = realpath (__DIR__).sep.'.supports';
 
 if (is_readable ($common)) {require_once ($common);
 
-System\error_css();}
+System\error_stylesheet_handler();}
 
 http_response_code ($code ?? basepath);
 

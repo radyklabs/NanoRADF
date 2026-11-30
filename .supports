@@ -380,7 +380,7 @@ function url_exists (string $url, int $timeout = 2): bool
 	return preg_match ('/^HTTP\/\d\.\d\s+(2\d\d|3\d\d)/', $status) === 1;
 }
 
-function error_css ()
+function error_stylesheet_handler ()
 {
 	$uri = parse_url(gserver('request.uri'), PHP_URL_PATH);
 

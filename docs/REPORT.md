@@ -2,6 +2,27 @@
 
 Dated findings, scans, and audit entries. Evidence only — nothing is claimed fixed until the fix plus verification is recorded here.
 
+## 2026-11-29 — Drip template-engine hardening (pre-Phase-8 audit)
+
+Scope: `src/Services/DripService.php` at HEAD `195fdf5`, read line-by-line and probed via `tests/`-style CLI renders. Findings fixed (verified):
+
+| # | Severity | Finding (file:line) | Fix |
+|---|----------|---------------------|-----|
+| C1 | 🔴 | `@include` second argument only matched a literal `[\[.*?\]]`; a variable or a `)` inside a string value left the directive un-compiled (`Patterns/Header`-style includes broke). `DripService.php:282` | Replaced with a balanced-paren scanner `compileIncludes()` + `readExpression()` that respects quoted strings. |
+| H1 | 🟠 | `guard()` threw `drip_escape` for `{{ "has e( text" }}` — false positive on a quoted string. `DripService.php:337` | Strip quoted strings before the call check; real `e()`/`htmlspecialchars()` still rejected. |
+| H2 | 🟠 | `@extends` could not name a theme layout (`@extends('index')` → `view_missing`). `DripService.php:62` | Fall back to `ViewsService::themeLayoutPath()` when `path()` fails. |
+| L4 | ⚪ | A second `@extends` was silently ignored (`??=`). `DripService.php:225` | Throw `drip_extends`. |
+| M2 | 🟡 | `@style`/`@script` content was emitted verbatim — `</style><script>…` could break out. `DripService.php:288` | Wrapper tag always emitted; block's own + the other asset tag stripped and any surviving `</tag>` escaped (`stripTag`). |
+| M1 | 🟡 | `@class("a b")` → `TypeError` from `classlist(array)`. `UtilitiesHelper.php:58` | `classlist(array\|string)` — a string is split on whitespace. |
+| I1 | ⚪ | `renderFile` loaded the child template twice (`render()` then `load()` again). `DripService.php:56` | Load once, reuse. |
+| D3 | ⚪ | `ViewsService::missing()` discarded the looked-up path; `view_missing` gave no location. `ViewsService.php:261` | Message now carries the path. |
+| H3 | ⚪ | `@section` without a layout silently drops its content. | Documented as intentional (RULES §8 + `renderFile` docblock). |
+| D1 | ⚪ | `@enqueueStyles`/`@enqueueScripts` had 0 callers and looked dead. | Kept and documented as the manual-render counterpart of `{{!$head!}}`/`{{!$foot!}}` (identical output). |
+
+Not executed this pass (deferred, logged): I2/I3 (mtime + compiled-template memoisation), L1 (`@forelse`/`$loop` — unsupported, 0 callers, documented), L2/L3 (documented), D2 (`ViewsService::fragment()` kept as public API).
+
+Verification: 6 suites (`smoke_check`, `assets_check`, `view_check`, `route_check`, `layout_check`, `bootstrap_probe`) all exit 0; browser `http://nanoradfw.local/` → HTTP 200. Targeted probes: `@include('x', $var)` and `@include('x', ["k"=>"a) b"])` now compile; `{{ "has e( text" }}` no longer throws; `@style …</style><script>…` no longer breaks out; `@class("a b")` renders; `@extends('index')` wraps the theme layout.
+
 ## 2026-11-27 — Phase 7 security audit
 
 - **Branch:** `feat/phase-7-audit`.
@@ -15,7 +36,7 @@ Dated findings, scans, and audit entries. Evidence only — nothing is claimed f
 | 2 | MEDIUM | `public/test.php` | Exposes framework paths — **kept** with dev-only comment (user decision: remove when prod) |
 | 3 | MEDIUM | `src/Services/AssetsService.php:168` | Added `realpath` root-containment check: `str_starts_with($real, basepath)` after `realpath()` |
 | 4 | MEDIUM | `src/Services/CSRFService.php` | `validateRequest()` now wired into `Router::run()` — state-changing methods without valid CSRF token → 419 |
-| 5 | MEDIUM | `.supports:383` | `error_css()` filename whitelisted (`core.css`, `style.css`); `basename()` applied; unknown → 404 |
+| 5 | MEDIUM | `.supports:383` | `error_stylesheet_handler()` filename whitelisted (`core.css`, `style.css`); `basename()` applied; unknown → 404 |
 | 6 | LOW | `src/Kernel/Session.php:44` | `session.cookie_secure` default flipped `false` → `true` (prod-safe) |
 | 7 | LOW | `public/.htaccess` | Documented that `HTTP_AUTHORIZATION` rewrite is Apache-only; Nginx/FPM need equivalent config |
 

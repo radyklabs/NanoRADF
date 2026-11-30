@@ -12,6 +12,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ### Changed
 - `CLAUDE.md`: PHP version/path replaced with `8.3.x` and a pointer to `.envrc` for the actual path (LocalWP auto-generates it; the hardcoded `8.3.36+0` was stale).
 - `.claude/learnings.json`: corrected `lesson-062` to the owner fact (`Styles/` = CSS outside design system; all design-system CSS in `Tokens/`), added `lesson-063` (correct numbers from full data only), chronological timestamps.
+- `src/Services/DripService.php`: Drip template-engine hardening —
+  - `@include` second argument now parsed by a balanced-paren scanner (`compileIncludes`/`readExpression`), so a variable, any expression, or a `)` inside a quoted string no longer breaks compilation (was: only a literal array, and a `)` in a string value broke the regex).
+  - `guard()` strips quoted strings before the manual-escape check, so `{{ "has e( text" }}` no longer throws `drip_escape`; a real `e()`/`htmlspecialchars()` call is still rejected (fixes a false-positive).
+  - `@extends` falls back to the active theme layout when the name is not an app/module/system view (`ViewsService::themeLayoutPath`), so `@extends('index')` works.
+  - `@extends` twice now throws `drip_extends` instead of silently keeping the first.
+  - `renderFile` no longer loads the child template twice (was: `render` then `load` again).
+  - `@style`/`@script` always emit the wrapping tag and sanitise the block: the wrapper's own and the other asset tag are stripped from the content, and any surviving `</tag>` is escaped, so content cannot break out.
+  - `@class` documented to accept a list, a map, or a plain string (the string form is handled by `classlist`).
+  - `@enqueueStyles`/`@enqueueScripts` kept and documented as the manual-render counterpart of the auto-injected `{{!$head!}}`/`{{!$foot!}}` variables.
+- `src/Services/ViewsService.php`: added public `themeLayoutPath()` (used by the `@extends` fallback); `missing()` error now carries the looked-up path for debuggability.
+- `src/Helper/UtilitiesHelper.php`: `classlist()` accepts `array|string` (a string is split on whitespace) so `@class("a b")` works.
+- `docs/RULES.md`: Drip section updated — `@include` argument rules, `@extends` theme fallback, `@section` layout-only behaviour, `@style`/`@script` sanitisation, `@class` string form, `@enqueue*` vs `$head`/`$foot`.
 
 ## [0.0.1] - 2026-11-27
 
@@ -19,7 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - **Phase 7 — Security audit & hardening:**
   - `src/Services/AssetsService.php`: `realpath` root-containment guard — reject paths resolving outside `basepath` (finding #3)
   - `src/Kernel/Router.php`: CSRF gate in `run()` — state-changing methods require valid `CSRFService::validateRequest()` token → 419 on failure (finding #4)
-  - `.supports` `error_css()`: filename whitelist (`core.css`, `style.css`); unknown → 404 (finding #5)
+  - `.supports` `error_stylesheet_handler()`: filename whitelist (`core.css`, `style.css`); unknown → 404 (finding #5)
   - `src/Kernel/Session.php`: `session.cookie_secure` default flipped to `true` (finding #6)
   - `public/.htaccess`: documented Apache-only `HTTP_AUTHORIZATION` requirement (finding #7)
 - **Phase 6 (partial) — error page conditional body:**

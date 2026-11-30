@@ -382,9 +382,9 @@ function url_exists (string $url, int $timeout = 2): bool
 
 function error_stylesheet_handler ()
 {
-	$uri = parse_url(gserver('request.uri'), PHP_URL_PATH);
+	$uri = parse_url (gserver ('request.uri'), PHP_URL_PATH);
 
-	if (strpos($uri, '/exception/') === 0) {
+	if (strpos ($uri, '/exception/') === 0) {
 		// Whitelist: only known error-page CSS files are served.
 		// Prevents path-traversal probing of the directory tree.
 		$allowed = ['core.css', 'error.css'];
@@ -395,14 +395,14 @@ function error_stylesheet_handler ()
 		}
 		$abspath = interlace (__DIR__, '/src/Views/Styles', $file);
 		$secpath = interlace (getcwd(), 'error.css');
-		$size = filesize($abspath) + (is_readable ($secpath) ? filesize ($secpath)+1:0);
+		$size = filesize ($abspath) + (is_readable ($secpath) ? filesize ($secpath)+1:0);
 		if (is_readable ($abspath))
 		{
-			header('Content-Type: text/css; charset=utf-8');
-			header('Content-Length: ' . $size);
-			readfile($abspath);
+			header ('Content-Type: text/css; charset=utf-8');
+			header ('Content-Length: ' . $size);
+			readfile ($abspath);
 		}
-		if (is_readable ($secpath)) {echo "\n"; readfile($secpath);}
+		if (is_readable ($secpath)) {echo "\n"; readfile ($secpath);}
 		exit;
 	}
 

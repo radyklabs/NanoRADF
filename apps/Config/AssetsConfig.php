@@ -28,7 +28,7 @@ if (!defined ('basepath'))
 
 return [
     // Face (public frontend) asset queues
-    'enqueue_styles'  => ['style'],
+    'enqueue_styles'  => ['style', 'design-system'],
     'enqueue_scripts' => [],
 
     // Bone (backend) asset queues

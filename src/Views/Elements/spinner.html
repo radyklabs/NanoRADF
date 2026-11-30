@@ -1,0 +1,10 @@
+{{-- Element: spinner. Needs: $size, $variant. --}}
+@php
+    $size     = $size ?? 'md';
+    $variant  = $variant ?? '';
+@endphp
+@if($variant === 'dots')
+<span class="dots" role="status" aria-label="Loading"><span></span><span></span><span></span></span>
+@else
+<span class="spinner spinner--{{ $size }}" role="status" aria-label="Loading"></span>
+@endif

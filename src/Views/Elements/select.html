@@ -1,0 +1,17 @@
+{{-- Element: select. Needs: $name, $label, $options (array), $selected, $placeholder, $error. --}}
+@php
+    $name       = $name ?? '';
+    $label      = $label ?? '';
+    $options    = $options ?? [];
+    $selected   = $selected ?? '';
+    $placeholder= $placeholder ?? '';
+    $error      = $error ?? '';
+@endphp
+@if($label !== '')<label for="sel-{{ $name }}">{{ $label }}</label>@endif
+<select id="sel-{{ $name }}" name="{{ $name }}" @if($error !== '')aria-invalid="true" @endif>
+@if($placeholder !== '')<option value="">{{ $placeholder }}</option>@endif
+@foreach($options as $val => $optLabel)
+<option value="{{ $val }}" @if($val == $selected)selected @endif>{{ $optLabel }}</option>
+@endforeach
+</select>
+@if($error !== '')<div class="error" role="alert">{{ $error }}</div>@endif

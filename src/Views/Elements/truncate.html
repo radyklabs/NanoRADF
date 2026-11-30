@@ -1,0 +1,7 @@
+{{-- Element: truncate. Needs: $text, $maxLines, $as. --}}
+@php
+    $text     = $text ?? '';
+    $maxLines = $maxLines ?? 1;
+    $as       = $as ?? 'span';
+@endphp
+<{{ $as }} class="truncate {{ $maxLines > 1 ? 'truncate--lines' : '' }}" style="{{ $maxLines > 1 ? '-webkit-line-clamp:'.$maxLines.';' : '' }}">{{ $text }}</{{ $as }}>

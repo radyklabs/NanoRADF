@@ -1,0 +1,13 @@
+{{-- Element: radio. Needs: $name, $label, $value, $checked, $disabled, $required. --}}
+@php
+    $name     = $name ?? '';
+    $label    = $label ?? '';
+    $value    = $value ?? '';
+    $checked  = $checked ?? false;
+    $disabled = $disabled ?? false;
+    $required = $required ?? false;
+@endphp
+<span class="flex items-center gap-2">
+<input type="radio" id="rd-{{ $name }}-{{ $value }}" name="{{ $name }}" value="{{ $value }}" @if($checked)checked @endif@if($disabled)disabled @endif@if($required)required @endif>
+<label for="rd-{{ $name }}-{{ $value }}">{{ $label }}</label>
+</span>

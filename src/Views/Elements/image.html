@@ -1,0 +1,10 @@
+{{-- Element: image. Needs: $src, $alt, $loading, $ratio. --}}
+@php
+    $src     = $src ?? '';
+    $alt     = $alt ?? '';
+    $loading = $loading ?? 'lazy';
+    $ratio   = $ratio ?? '';
+@endphp
+@if($ratio !== '')<div class="aspect-ratio aspect-ratio--{{ $ratio }}">@endif
+<img src="{{ $src }}" alt="{{ $alt }}" loading="{{ $loading }}">
+@if($ratio !== '')</div>@endif

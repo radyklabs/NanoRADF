@@ -1,0 +1,6 @@
+{{-- Element: skeleton. Needs: $variant, $width. --}}
+@php
+    $variant = $variant ?? 'block';
+    $width   = $width ?? '';
+@endphp
+<span class="skeleton skeleton--{{ $variant }}" @if($width !== '')style="width:{{ $width }}" @endif aria-hidden="true"></span>

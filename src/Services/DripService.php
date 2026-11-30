@@ -480,10 +480,12 @@ final class DripService
             '/@if\s*'.$arg.'/'      => '<?php if (($1) ?? false): ?>',
             '/@else\b/'             => '<?php else: ?>',
             '/@endforeach\b/'       => '<?php endforeach; ?>',
-            // `@foreach` may or may not have an `as` clause. Wrap only the
-            // iterable in a null-coalescing default.
-            '/@foreach\s*\(\s*([^()]+?)\s+as\s+([^()]+?)\s*\)/' => '<?php foreach (($1) ?? [] as $2): ?>',
-            '/@foreach\s*\(\s*([^()]+?)\s*\)/'                  => '<?php foreach (($1) ?? []): ?>',
+            // `@foreach` may or may not have an `as` clause. The iterable may
+            // itself contain a call with parens (e.g. `range(1,7)`), so the
+            // argument is read with the same one-level-nested-paren pattern as
+            // the other directives. Wrap only the iterable in a default.
+            '/@foreach\s*\(\s*((?:[^()]|\([^()]*\))*?)\s+as\s+((?:[^()]|\([^()]*\))*?)\s*\)/' => '<?php foreach (($1) ?? [] as $2): ?>',
+            '/@foreach\s*\(\s*((?:[^()]|\([^()]*\))*?)\s*\)/' => '<?php foreach (($1) ?? []): ?>',
             '/@endfor\b/'           => '<?php endfor; ?>',
             '/@for\s*'.$arg.'/'     => '<?php for ($1): ?>',
 

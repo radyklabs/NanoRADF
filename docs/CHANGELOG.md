@@ -6,10 +6,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ## [Unreleased]
 
 ### Added
+- **Phase 8 — Design system (128 files):**
+  - `src/Views/Tokens/` (21 + 1): design-system CSS — `tokens.css` (primitives/semantic/component vars + dark override), `base.css`, `typography`, `layout`, `spacing`, `forms`, `buttons`, `cards`, `tables`, `badges`, `navigation`, `modals`, `tooltips`, `toggle`, `notifications`, `loading`, `animations`, `utilities`, `a11y`, `responsive`, `components`, `elements` (element/component class coverage), and `design-system.css` (entry, `@layer` cascade). `system.css` re-targeted as the enqueued entry. 7 superseded legacy partials (color/space/elevation/nav/media/motion/form) removed to end duplicate rule ownership.
+  - `src/Views/Elements/` (23): aspect-ratio, avatar, badge, button, checkbox, chip, gravatar, icon, image, input, kbd, label, progress, radio, search-box, select, skeleton, skip-link, spinner, sr-only, textarea, theme-toggle, truncate.
+  - `src/Views/Components/` (70): all PLAN-listed components — ~45 SSR-pure (full markup + variants + ARIA), ~25 overlay/behavior (markup + `data-*` hooks + ARIA), 5 ponytail scaffold (chart, map, kanban, rich-editor, signature-pad) with `data-ponytail` markers.
+  - `src/Views/Patterns/` (3): header, footer, sidebar. `src/Views/Layouts/login.html` populated. (All 5 prior 0-byte dummies filled.)
+  - `src/Views/Scripts/` (9, per-component, vanilla, zero-dep): dropdown, modal, tabs, accordion, collapsible, tooltip, drawer, carousel, toggle. `dropdown.js` (was 0-byte) now has real behaviour. Registered in `apps/Config/AssetsConfig.php` as `ui-*` (enqueued on demand, not auto-loaded).
+  - `src/Services/ViewsService.php`: `System.<Role>.<name>` resolver in `path()` → `src/Views/<Role>/<name>.html` (the design-system fragment resolver).
+  - `tests/components_check.php`: renders all 96 fragments (empty + sample data); asserts no `&quot;` in attributes, no duplicate static ids, every class resolves to `Tokens/` CSS, every scripted-overlay root `data-*` hook has a script, and the CSS enqueue chain produces a `<link>`.
 - `docs/DESIGN-SYSTEM.md` (new): design-system research — 10 highest-starred repos, validation of the curated 124-file requirement list, per-file needs matrix, and a 25-error prevention guide. Corrected from full disk data: 59/93 files carry `Inspired by`, 34 do not; total 124 files.
 - `docs/PLAN.md`: Phase 8 section with the complete 121-file creation list (21 CSS in `Tokens/`, 23 elements, 70 components, 3 patterns, 2 scripts, 1 service edit, 1 test), folder rule, naming rule, and verification gate.
 
 ### Fixed
+- `src/Services/DripService.php`: `@foreach` now reads its argument with the one-level-nested-paren pattern (like the other directives), so an iterable containing a call with parens — e.g. `@foreach(range(1,7) as $d)` — compiles instead of leaving a dangling `endforeach` parse error.
+- `tests/assets_check.php`: 3 assertions updated to the post-Phase-8 contract (face queue = `style.css` + `system/css/system.css`; two `<link>`; the design-system link present).
 - `src/Services/DripService.php` (Drip hardening, round 2):
   - `guard()` now allows method calls (`$obj->e()`, `$obj->htmlspecialchars()`) while still rejecting bare global `e()` / `htmlspecialchars()` / `htmlentities()` inside `{{ }}` (N1 false-positive fix).
   - `@if` and `@foreach` are null-coalesced so undefined variables default to `false` / `[]` instead of emitting PHP warnings (N4 Phase-8 blocker).

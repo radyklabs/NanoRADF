@@ -2,6 +2,27 @@
 
 Dated findings, scans, and audit entries. Evidence only — nothing is claimed fixed until the fix plus verification is recorded here.
 
+## 2026-11-30 — Phase 8 design system delivered
+
+Branch `feat/phase-8-design-system`, built on `09444a6` (Drip hardened). 128 files:
+
+| Wave | Files | Result |
+|------|-------|--------|
+| A | 21 `Tokens/*.css` + `system.css` re-target + `elements.css`; removed 7 legacy partials; `apps/Config` enqueue `design-system`; `tests/assets_check.php` updated | design-system `<link>` renders in browser |
+| B | 23 `Elements/*.html` | mature-minimal, `??` defaults, caller `$id` |
+| C | 70 `Components/*.html` | 45 SSR-pure + 25 overlay; 5 ponytail scaffold (chart/map/kanban/rich-editor/signature-pad) |
+| D | 3 `Patterns/*.html` + `Layouts/login.html` populated | 5 prior 0-byte dummies filled |
+| E | 9 `Scripts/*.js` per-component (dropdown/modal/tabs/accordion/collapsible/tooltip/drawer/carousel/toggle), registered `ui-*` | vanilla, zero-dep; monolith dropped |
+| F | `ViewsService::path()` `System.<Role>.<name>` resolver + `tests/components_check.php` | 96 fragments render clean |
+
+Issues found & fixed during the wave:
+- `@foreach(range(1,7) as $d)` left a dangling `endforeach` — fixed the `@foreach` argument regex to the one-level-nested-paren pattern (DripService).
+- 4 fragments (`accordion`, `dropdown`, `item`, `stepper`) used inline `@php(...)` which Drip does not support — converted to `@php … @endphp` blocks.
+- `carousel.html` had stray quotes inside `class="…'carousel__slide--hidden'…"` — removed.
+- `components_check` class-coverage + hook checks are tuned to the mature/scaffold split: all classes must resolve to `Tokens/` CSS (missing ones added to `elements.css`); only the 9 scripted overlays' root `data-*` hooks are required to have a script, the rest are `warn` (ponytail/scaffold).
+
+Verification: 7 suites (`smoke`, `assets_check` 24/24, `view_check` 14/14, `route_check`, `layout_check`, `bootstrap_probe`, `components_check` 96 fragments / 6 asserts) all exit 0; browser `http://nanoradfw.local/` → HTTP 200 with the design-system `<link>`.
+
 ## 2026-12-04 — Drip hardening round 2 (post-audit fix batch)
 
 Scope: `src/Services/DripService.php` and `docs/RULES.md` §8, line-level fixes from the second Drip audit (N1/N4/N5/N6/N7). No new features; no changes to `ViewsService` or `UtilitiesHelper` beyond the memo inside `DripService::load()`.

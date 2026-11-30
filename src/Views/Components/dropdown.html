@@ -8,7 +8,12 @@
 </button>
 <div @if($id !== '')id="{{ $id }}-content" @endif class="dropdown__content" role="menu" aria-orientation="vertical" data-dropdown-content style="display:none;">
 @foreach($items as $i => $item)
-@php($t=$item['type']??'item'; $l=$item['label']??''; $d=$item['disabled']??false; $h=$item['href']??'');
+@php
+    $t = $item['type'] ?? 'item';
+    $l = $item['label'] ?? '';
+    $d = $item['disabled'] ?? false;
+    $h = $item['href'] ?? '';
+@endphp
 @if($t==='separator')<hr class="dropdown__separator" role="separator">
 @else
 <{{ $h !== '' ? 'a' : 'button' }} class="dropdown__item {{ $d ? 'dropdown__item--disabled' : '' }}" role="menuitem" tabindex="-1" @if($h !== '')href="{{ $h }}" @endif @if($d)aria-disabled="true" @endif>

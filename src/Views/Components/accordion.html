@@ -4,7 +4,10 @@
 @endphp
 <div class="accordion" data-accordion @if($id !== '')id="{{ $id }}" @endif>
 @foreach($items as $i => $item)
-@php($pid=$id.$i; $open=!empty($item['open']));
+@php
+    $pid = $id.$i;
+    $open = !empty($item['open']);
+@endphp
 <h3 class="accordion__heading">
 <button type="button" class="accordion__trigger" data-accordion-trigger data-accordion-target="{{ $pid }}" aria-expanded="{{ $open ? 'true':'false' }}" aria-controls="{{ $pid }}" id="acc-h-{{ $pid }}">
 {{ $item['title'] ?? '' }}

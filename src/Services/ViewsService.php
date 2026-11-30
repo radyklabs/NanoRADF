@@ -207,6 +207,29 @@ final class ViewsService
         $module = null;
         $rest   = $segments;
 
+        // `System.<Role>.<name>` resolves a framework view under
+        // src/Views/<Role>/<name>.html (Tokens, Elements, Components,
+        // Patterns, Scripts). This is the design-system fragment resolver.
+        if (count ($segments) >= 2 && $segments[0] === 'System' && defined ('viewsf'))
+        {
+            $role = $segments[1];
+            $rest = array_slice ($segments, 2);
+
+            if (!preg_match ('/^[A-Za-z0-9_-]+$/', $role))
+            {
+                            throw new \InvalidArgumentException ('view_segment', 500);
+            }
+
+            $path = interlace (viewsf, $role, ...$rest).'.html';
+
+            if (!is_file ($path))
+            {
+                            throw self::missing ($name, $path);
+            }
+
+            return $path;
+        }
+
         if (count ($segments) > 1 && preg_match ('/^[A-Z]/', $segments[0]))
         {
             $module = $segments[0];

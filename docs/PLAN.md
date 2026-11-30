@@ -178,7 +178,7 @@ Definition of done (v1): all PRD acceptance criteria pass; smoke checks recorded
 - **Release (2026-11-27):** `v0.0.1` — first release. Tag created via `release-tag.yml` workflow (annotated, `github-actions[bot]`).
 - Verification: audit ledger complete; release workflow rules satisfied.
 
-### Phase 8 — Design system from curated requirement list ⚠️
+### Phase 8 — Design system from curated requirement list ✅
 - **Depends on:** Phases 0–7. **Owner:** main thread. **Baseline:** `195fdf5` (pre-Phase-8). **Research:** `docs/DESIGN-SYSTEM.md`.
 - **Folder rule (owner fact):** all design-system CSS → `src/Views/Tokens/` only. `src/Views/Styles/` is for CSS **outside** the design system (existing `Styles/Errors/core.css` stays there). No new role folder without a recorded decision.
 - **Source rule:** the collection at `D:\Www\miniradf\app\system\Templates` is a **requirement file list** (124 files). Read each file's needs first; write NanoRADF implementations independently from verified repos. Claim provenance only after reading source before writing.
@@ -239,7 +239,7 @@ Existing `Tokens/System.css`, `color.css`, `space.css`, `typography.css`, `eleva
 - `src/Services/ViewsService.php` — add `System.<role>.<name>` resolution to `src/Views/<Role>/<name>.html` via path constants.
 - `tests/components_check.php` — render every fragment with empty + sample data; assert no `&quot;` in attributes, no duplicate static IDs, every `class` resolves to CSS, every JS hook exists in HTML, and the CSS enqueue chain produces a `<link>`.
 
-**Phase 8 file total: 21 CSS + 23 elements + 70 components + 3 patterns + 2 scripts + 1 service + 1 test = 121 files.** No file outside this list is created without a recorded decision.
+**Phase 8 file total: 21 CSS + 23 elements + 70 components + 3 patterns + 9 scripts + 1 service + 1 test = 128 files.** (Revised from 121: the plan's single `components.js`/`scaffolding.js` was split into 9 per-component scripts per owner direction; `elements.css` added to cover element/component classes.) No file outside this list is created without a recorded decision.
 
 #### Verification gate (before any commit)
 1. Requirement matrix written and confirmed before coding (`docs/DESIGN-SYSTEM.md` §10).
@@ -270,6 +270,7 @@ Existing `Tokens/System.css`, `color.css`, `space.css`, `typography.css`, `eleva
 
 | Date | Result | Evidence |
 |------|--------|----------|
+| 2026-11-30 13:00 | **Phase 8 — Design system complete (128 files).** Wave A: 21 CSS tokens + system.css entry + elements.css, 7 legacy partials removed, design-system enqueued (assets_check updated). Wave B: 23 elements. Wave C: 70 components (45 SSR-pure + 25 overlay; chart/map/rich-editor/signature-pad/kanban = ponytail scaffold). Wave D: 3 patterns + login layout populated (5 dummy filled). Wave E: 9 per-component scripts (dropdown/modal/tabs/accordion/collapsible/tooltip/drawer/carousel/toggle), registered in AssetsConfig, monolith components.js/scaffolding.js dropped. Wave F: System.<role>.<name> resolver in ViewsService::path() + tests/components_check.php (96 fragments render clean, no &quot; leak, no dup id, class coverage, scripted-hook check, CSS <link>). | 7 suites PASS (incl. components_check); browser / HTTP 200; design-system <link> rendered |
 | 2026-12-04 10:00 | **Drip hardening round 2 (post-audit fix batch).** Fixed N1 guard false-positive for method calls (`$obj->e()` now allowed; bare global still rejected). N4: `@if`/`@foreach` null-coalesced to avoid undefined-var warnings. N6/N7: `load()` memoises compiled template per request (no repeated `filemtime`/`require`). N3/N5: documented public-surface fallback for `@extends` theme layout; private surfaces require explicit layout path. Updated `docs/RULES.md` §8 Drip with all behaviour. | `view_check` + 5-suite; browser `/welcome` 200 OK; targeted probes in `docs/REPORT.md` |
 | 2026-11-29 20:30 | **Drip template-engine hardening (pre-Phase-8).** Read `DripService` line-by-line at `195fdf5` + probed. Fixed: C1 `@include` arg scanner (variable / expression / `)` in string), H1 guard false-positive on quoted strings, H2 `@extends` → theme layout fallback (+ `ViewsService::themeLayoutPath`), L4 double `@extends` throws, M2 `@style`/`@script` breakout sanitisation, M1 `classlist(string|array)`, I1 no double-load, D3 missing-path error. Documented H3 (`@section` layout-only) + D1 (`@enqueue*` vs `$head/$foot`). `e()` kept (166 compiled callers) — H1 answered: removing `e()` not viable. Deferred: I2/I3, L1–L3, D2. | 6-suite all exit 0; browser HTTP 200; targeted probes in `docs/REPORT.md` 2026-11-29 |
 | 2026-11-27 11:04 | **Phase 6 (partial) — error page conditional body.** `Router::dispatch()` non-throw mode: `errorBody()` private method added — CLI → inline markup, web → themed via `DripService::renderFile()`. Theme folder naming: confirmed unchanged (consistent with environment). 7-suite all PASS. | `tests/*` all PASS; lint clean |

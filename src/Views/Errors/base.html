@@ -4,13 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{$code ?? 'Error'}} — {{$title ?? 'Error'}}</title>
-    <link rel="stylesheet" href="/themes/default/css/error.css">
+    <link rel="stylesheet" href="/exception/error.css">
 </head>
 <body>
     <notice>
         <h1>{{$code ?? 'Error'}} — {{$title ?? 'An error occurred'}}</h1>
         @if($message)
-            <p>{{!$message}}</p>
+            <p>{{!$message!}}</p>
         @else
             <p>No additional details available.</p>
         @endif

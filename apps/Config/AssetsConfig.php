@@ -34,6 +34,7 @@ return [
     // Component scripts (Wave E) are registered so an app can enqueue only
     // the ones it uses (progressive enhancement); they are not auto-enqueued.
     'register_scripts' => [
+        ['id' => 'app', 'path' => '/js/app.js'],
         ['id' => 'ui-dropdown',    'path' => '/system/js/dropdown.js'],
         ['id' => 'ui-modal',       'path' => '/system/js/modal.js'],
         ['id' => 'ui-tabs',        'path' => '/system/js/tabs.js'],

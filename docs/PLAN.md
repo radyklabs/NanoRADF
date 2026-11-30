@@ -289,6 +289,7 @@ Existing `Tokens/System.css`, `color.css`, `space.css`, `typography.css`, `eleva
 |----|-------|----------|--------|----------|
 | P1 | `allPatterns()` / `patternMap()` return patterns in config-file order — ambiguous when prefixes overlap (`/css/{*}` vs `/system/css/{*}`). Sort descending by prefix length before matching to guarantee longest-prefix-wins. | Medium | ⚠️ pending | AssetsService.php:226,355 |
 | P2 | Dead methods `regex()`, `matchPattern()`, `expand()` removed in Phase 4b. | Low | ✅ done | AssetsService.php (removed) |
+| P3 | Five design-system components are mature scaffolds (`data-ponytail`): `chart` (SVG/canvas plot), `map` (tiles provider), `kanban` (pointer-events drag & drop), `rich-editor` (WYSIWYG), `signature-pad` (canvas capture). All need an external library or a browser canvas implementation, which conflicts with NFR-1 zero-runtime-dependency. Upgrade path: implement each as a zero-dep vanilla JS module in `src/Views/Scripts/` (one file per component, matching the Wave-E split), register in `apps/Config/AssetsConfig.php`, and remove the `data-ponytail` marker once real behavior is verified. | Medium | ⚠️ deferred (future feature) | `src/Views/Components/{chart,map,kanban,rich-editor,signature-pad}.html` |
 
 ## Open risks
 

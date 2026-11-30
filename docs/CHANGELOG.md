@@ -9,6 +9,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - `docs/DESIGN-SYSTEM.md` (new): design-system research — 10 highest-starred repos, validation of the curated 124-file requirement list, per-file needs matrix, and a 25-error prevention guide. Corrected from full disk data: 59/93 files carry `Inspired by`, 34 do not; total 124 files.
 - `docs/PLAN.md`: Phase 8 section with the complete 121-file creation list (21 CSS in `Tokens/`, 23 elements, 70 components, 3 patterns, 2 scripts, 1 service edit, 1 test), folder rule, naming rule, and verification gate.
 
+### Fixed
+- `src/Services/DripService.php` (Drip hardening, round 2):
+  - `guard()` now allows method calls (`$obj->e()`, `$obj->htmlspecialchars()`) while still rejecting bare global `e()` / `htmlspecialchars()` / `htmlentities()` inside `{{ }}` (N1 false-positive fix).
+  - `@if` and `@foreach` are null-coalesced so undefined variables default to `false` / `[]` instead of emitting PHP warnings (N4 Phase-8 blocker).
+  - `load()` memoises the compiled template per request, so `filemtime` and `require` happen only once per path (N6/N7 performance).
+  - `@extends` theme-layout fallback is explicitly documented as public surface; private surfaces require an explicit layout path (N3/N5).
+- `docs/RULES.md`: Drip section updated with the above behaviour, including the method-call guard rule, `@if`/`@foreach` null-coalescing, per-request memo, and public-surface fallback note.
+
 ### Changed
 - `CLAUDE.md`: PHP version/path replaced with `8.3.x` and a pointer to `.envrc` for the actual path (LocalWP auto-generates it; the hardcoded `8.3.36+0` was stale).
 - `.claude/learnings.json`: corrected `lesson-062` to the owner fact (`Styles/` = CSS outside design system; all design-system CSS in `Tokens/`), added `lesson-063` (correct numbers from full data only), chronological timestamps.

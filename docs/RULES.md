@@ -104,8 +104,11 @@ Update `docs/PLAN.md` (status/track log), `docs/CHANGELOG.md` (`[Unreleased]`), 
 Drip compiles `.html` templates to PHP under `storage/cache/views/` and renders the compiled file. Names are dot-notation without extension: `file`, `folder.file`. A leading capital letter means a module (`Module.file`, `Module.folder.file`); anything else is a folder, so view folders are lowercase.
 
 - Echo: `{{$var}}` escapes via `System\Helper\Utilities::escape`; `{{!$var!}}` prints raw. Spaces are optional inside the braces.
-- Never call `htmlspecialchars()`, `htmlentities()`, or `e()` inside `{{ }}` — the engine already escapes, so the second pass corrupts output. The compiler rejects it with a `already escapes` error.
+- Never call `htmlspecialchars()`, `htmlentities()`, or `e()` **globally** inside `{{ }}` — the engine already escapes. Method calls on an object (`$obj->e()`, `$obj->htmlspecialchars()`) are allowed. The compiler rejects bare global calls with a `drip_escape` error.
 - To build HTML by hand inside an expression, escape only the data and keep the markup in a raw block: `{{! '<b>'.htmlspecialchars($name, ENT_QUOTES, 'UTF-8').'</b>' !}}`.
+- `@if` and `@foreach` are null-coalesced so undefined variables default to `false` / `[]` instead of emitting PHP warnings; the directive remains a Phase-8 blocker if a strict non-warning render is required, but the default is safe.
+- Compiled templates are memoised per request, so `load()` performs `filemtime` and `require` only once per path; a new request re-stats the source.
+- `@extends` fallback to a theme layout is surface `'public'` by design. To use a private theme layout, pass an explicit layout path to `renderFile` / `ViewsService::render`.
 - `{{-- … --}}` is a Drip comment (dropped at compile). A directive or echo written inside an HTML comment (`<!-- @yield('content') -->`) is unwrapped and compiled, so templates stay previewable.
 - Unknown `@word` sequences are left untouched (CSS `@media`, `user@host`).
 - `@section('content')` overrides the rendered child body for that slot; `@extends` and the third `render(..., $layout)` argument override accordingly. `@extends` may name a theme layout file (`index`) as well as an app/module/system view — it falls back to the active theme when the name is not a view. `@section`/`@yield` only matter inside a layout; a section opened in a view that renders without a layout is not printed anywhere (by design).

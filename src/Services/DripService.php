@@ -83,7 +83,11 @@ final class DripService
             {
                 // The name is not an app/module/system view — treat it as a
                 // theme layout file name (e.g. `@extends('index')`).
-                $layout = ViewsService::themeLayoutPath ($template['extends'], 'public');
+                // Fallback to a theme layout. The surface is always 'public' for
+            // normal view rendering because theme layouts live under the public
+            // theme folder. If a private surface is needed, callers must pass an
+            // explicit layout path via `$layoutPath`.
+            $layout = ViewsService::themeLayoutPath ($template['extends'], 'public');
             }
         }
 
@@ -149,6 +153,16 @@ final class DripService
      */
     private static function load (string $path): array
     {
+        // Memoised per request: a template's compiled form is stable for the
+        // lifetime of this request, so the stat + require below happen only
+        // the first time a path is loaded.
+        static $memo = [];
+
+        if (isset ($memo[$path]))
+        {
+            return $memo[$path];
+        }
+
         $cache = self::cachePath ($path);
 
         if (!is_file ($cache) || filemtime ($cache) < (int) filemtime ($path))
@@ -166,7 +180,7 @@ final class DripService
         /** @var array{render:callable, extends:?string} $template */
         $template = require $cache;
 
-        return $template;
+        return $memo[$path] = $template;
     }
 
     /**
@@ -463,10 +477,13 @@ final class DripService
             // Control flow (longest name first so `@elseif` beats `@else`).
             '/@elseif\s*'.$arg.'/'  => '<?php elseif ($1): ?>',
             '/@endif\b/'            => '<?php endif; ?>',
-            '/@if\s*'.$arg.'/'      => '<?php if ($1): ?>',
+            '/@if\s*'.$arg.'/'      => '<?php if (($1) ?? false): ?>',
             '/@else\b/'             => '<?php else: ?>',
             '/@endforeach\b/'       => '<?php endforeach; ?>',
-            '/@foreach\s*'.$arg.'/' => '<?php foreach ($1): ?>',
+            // `@foreach` may or may not have an `as` clause. Wrap only the
+            // iterable in a null-coalescing default.
+            '/@foreach\s*\(\s*([^()]+?)\s+as\s+([^()]+?)\s*\)/' => '<?php foreach (($1) ?? [] as $2): ?>',
+            '/@foreach\s*\(\s*([^()]+?)\s*\)/'                  => '<?php foreach (($1) ?? []): ?>',
             '/@endfor\b/'           => '<?php endfor; ?>',
             '/@for\s*'.$arg.'/'     => '<?php for ($1): ?>',
 
@@ -504,11 +521,25 @@ final class DripService
      */
     private static function guard (string $expression, string $path): void
     {
+        // Strip quoted strings so `e(` inside a literal cannot trip the check.
         $stripped = preg_replace ('/\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"/s', ' ', $expression);
 
-        if (preg_match ('/(?<![\w:])(e|htmlspecialchars|htmlentities)\s*\(/', $stripped))
+        // Reject only a *global* manual-escape call. A method call
+        // (`$o->e()`) or namespaced form (`System\…::e()`) is legitimate and
+        // must not be rejected — so we skip matches that are directly
+        // preceded by `->`, `::`, or any word character.
+        if (preg_match_all ('/\b(e|htmlspecialchars|htmlentities)\s*\(/', $stripped, $m, PREG_OFFSET_CAPTURE))
         {
-                    throw new \RuntimeException ('drip_escape', 500);
+            foreach ($m[0] as $hit)
+            {
+                $before = substr ($stripped, 0, $hit[1]);
+                $precededByMethodOrConst = preg_match ('/(?:->|::|[\\w\\\\])$/', $before);
+
+                if (!$precededByMethodOrConst)
+                {
+                        throw new \RuntimeException ('drip_escape', 500);
+                }
+            }
         }
     }
 

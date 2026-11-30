@@ -241,7 +241,7 @@ function blackwall (Throwable $th)
     error_stylesheet_handler();
     header ('Content-Type: text/html; charset=utf-8', true, $status);
     
-    echo "<link rel=\"stylesheet\" href=\"/exception/core.css\"/>";
+    echo "<link rel=\"stylesheet\" href=\"/exception/error.css\"/>";
     exit ("<notice><h1>{$status} {$heading}</h1><p>{$message}</p></notice>{$trace_section}{$footer}");
 }
 

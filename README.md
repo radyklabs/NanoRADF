@@ -15,10 +15,10 @@ Minimal PHP framework with **two selectable modes**: a server-side rendered **fr
 
 ## Status
 
-**Phase 7 Complete.** Bootstrap, routing, view system (Drip), assets, security headers, sentinelized error handling, headless API mode, server-to-server HTTP client, AssetsService internal refactor, session/auth token storage, CSRF protection, auth guards, and security audit all functional. All test suites PASS (smoke, assets 24/24, view 14/14, route 15/15, layout, auth 18/18).
+**Phase 7 Complete** + Drip template-engine hardening (rounds 1 & 2) delivered. Bootstrap, routing, view system (Drip), assets, security headers, sentinelized error handling, headless API mode, server-to-server HTTP client, AssetsService internal refactor, session/auth token storage, CSRF protection, auth guards, and security audit all functional. All test suites PASS (smoke, assets 24/24, view 14/14, route 15/15, layout, auth 18/18).
 
-- **Completed Phases:** 0, 1, 2, 2b, 2c, 2d, 3 (Welcome module), 4 (Headless mode), 4b (AssetsService internal refactor)
-- **Pending Phases:** 6 (Polish/docs/theme-resolver), 7 (Audit/release)
+- **Completed Phases:** 0, 1, 2, 2b, 2c, 2d, 3 (Welcome module), 4 (Headless mode), 4b (AssetsService internal refactor), 7 (Audit/release)
+- **Pending Phases:** 8 (Design system CSS), 6 (Polish/docs/theme-resolver)
 - **Deferred:** Blade-shaped composer (`Layouts` ← `Patterns` ← `Components`/`Elements`), registry `scope` key for per-surface filtering
 
 ## Requirements

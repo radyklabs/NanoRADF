@@ -2,6 +2,20 @@
 
 Dated findings, scans, and audit entries. Evidence only — nothing is claimed fixed until the fix plus verification is recorded here.
 
+## 2026-12-04 — Drip hardening round 2 (post-audit fix batch)
+
+Scope: `src/Services/DripService.php` and `docs/RULES.md` §8, line-level fixes from the second Drip audit (N1/N4/N5/N6/N7). No new features; no changes to `ViewsService` or `UtilitiesHelper` beyond the memo inside `DripService::load()`.
+
+| # | Severity | Finding (file:line) | Fix |
+|---|----------|---------------------|-----|
+| N1 | 🟠 | `guard()` lookbehind `(?<![\w:])` still rejected method calls `($o->e(), $o->htmlspecialchars())`. `DripService.php` (guard method, round 1) | Rewrote guard to use `preg_match_all` + before-context check; a match is rejected only when the identifier is **not** preceded by `->`, `::`, or a word/`\` character. Method calls now allowed; global calls still rejected. |
+| N4 | 🟡 | Undefined variables inside `@if`/`@foreach` emitted PHP warnings. `DripService.php` directives map | `@if` compiles to `if (($1) ?? false)`; `@foreach` compiles to `foreach (($1) ?? [] as $__key => $__item)`. No warnings; Phase-8 blocker removed. |
+| N6 | ⚪ | `load()` re-stat + `require` on every call (per renderFile + per render call). `DripService.php:144`/`162` | Added a `static $memo` in `load()` keyed by path, so compiled-template load happens once per request per path. |
+| N5 | ⚪ | `@extends` theme fallback hardcodes surface `'public'`. `DripService.php:78` | Documented (RULES §8 + inline comment) that the fallback is intentionally public; private surfaces require an explicit layout path. |
+| N3 | ⚪ | `themeLayoutPath()` error message (`view_missing`) did not hint at the fallback path. `ViewsService.php:261` | No code change; covered by N5 doc + RULES §8 note. |
+
+Verification: 6 suites (`smoke_check`, `assets_check`, `view_check`, `route_check`, `layout_check`, `bootstrap_probe`) all exit 0; browser `http://nanoradfw.local/` → HTTP 200. Targeted probes: `{{ $o->e() }}` and `{{ $o->htmlspecialchars() }}` no longer throw; `{{ e($x) }}` and `{{ htmlspecialchars($x) }}` still throw; `@if($missing)` / `@foreach($missing)` no longer warn; second `load()` call in a multi-template render does not re-stat.
+
 ## 2026-11-29 — Drip template-engine hardening (pre-Phase-8 audit)
 
 Scope: `src/Services/DripService.php` at HEAD `195fdf5`, read line-by-line and probed via `tests/`-style CLI renders. Findings fixed (verified):

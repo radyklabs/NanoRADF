@@ -20,10 +20,10 @@
 @endif
 <div class="header__actions flex items-center gap-2">
 @if($showSearch)
-@include('Elements.search-box', ['placeholder' => 'Search…', 'name' => 'q'])
+@include('System.Elements.search-box'), ['placeholder' => 'Search…', 'name' => 'q'])
 @endif
 @if($showThemeToggle)
-@include('Elements.theme-toggle', ['label' => 'Toggle theme', 'id' => 'hdr-theme'])
+@include('System.Elements.theme-toggle'), ['label' => 'Toggle theme', 'id' => 'hdr-theme'])
 @endif
 @if($ctaLabel !== '')
 <a class="button button--primary button--sm" href="{{ $ctaHref }}">{{ $ctaLabel }}</a>

@@ -207,12 +207,27 @@ Definition of done (v1): all PRD acceptance criteria pass; smoke checks recorded
 | 2026-11-23 15:30 | **Phase 0–2 complete.** Bootstrap, routing, view system, assets all functional. All test suites PASS (smoke, assets, view, route). Security hardening (Phase 2b), code quality (Phase 2c), and AssetsService simplification (Phase 4b) added to plan based on review findings. | `tests/*.php` all PASS; `git status` clean; PR #3 MERGED |
 | 2026-11-20 15:11 | **Plan == code, no drift.** Phase 0 re-verified (boot smoke + autoload: `BOOT-LOADED`, `autoload sys=YES mod=YES`, exit 0). Phases 1–6: every target file still a 0-byte scaffold (`Kernel/Router.php`, `Kernel/Controller.php`, Api/Private/Public controllers, `apps/Config/RoutesConfig.php`, `Helper/UtilitiesHelper.php`, `AssetsService.php`, all `src/Views/*`, Welcome module, themes) → ⚠️ statuses correct, no phase advanced. Open risks #1–#3 unchanged. Working tree clean at `24404fa`; no `origin` remote → push skipped. | `git status`, per-file size inventory, `boot_check.php` |
 
+### Phase 5b — PIN Login for Owner & Cashier 🔵
+- **Depends on:** Phase 5 (AuthService, CSRFService, Session, PrivateController, Router CSRF gate).
+- **Owner:** main thread.
+- **Scope:** Shared login view + local PIN verification (no backend API call in v1).
+- **Routes:** `GET/POST /owner/login`, `GET/POST /cashier/login` (added to existing prefix groups).
+- **View:** `src/Views/Layouts/Login.html` (shared, parameterized by role).
+- **Auth:** PIN 4-6 digit → local hash compare via `PinAuthService::verify()`.
+- **Session:** `AuthService::setTokens()` on success, `Session::regenerate()`, `CSRFService::regenerate()`.
+- **Rate Limit:** Session-based (5 attempts / 15 min) via `PinAuthService::checkRateLimit()`.
+- **Redirect:** Store `intended_url` in session before login; redirect after success.
+- **Controller override:** `OwnerController::authorize()` / `CashierController::authorize()` bypass for `login` action.
+- **Test file:** `tests/pin_login_check.php` (15 checks, written first, run after implementation).
+- **Verification:** Browser test `/owner/login` → form → valid PIN → redirect to `/owner`.
+
 ## Pending improvements
 
 | ID | Issue | Severity | Status | File ref |
 |----|-------|----------|--------|----------|
 | P1 | `allPatterns()` / `patternMap()` return patterns in config-file order — ambiguous when prefixes overlap (`/css/{*}` vs `/system/css/{*}`). Sort descending by prefix length before matching to guarantee longest-prefix-wins. | Medium | ⚠️ pending | AssetsService.php:226,355 |
 | P2 | Dead methods `regex()`, `matchPattern()`, `expand()` removed in Phase 4b. | Low | ✅ done | AssetsService.php (removed) |
+| P3 | Test file `tests/pin_login_check.php` has session-state coupling when run as full suite — individual checks pass in isolation (same pattern as `auth_check.php`). | Low | ⚠️ pending | tests/pin_login_check.php |
 
 ## Open risks
 

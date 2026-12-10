@@ -1,0 +1,32 @@
+@section('content')
+<div class="login-page">
+  <div class="login-card">
+    <h1 class="login-title">{{$title}}</h1>
+
+    @if($error)
+      <div class="alert alert-error" role="alert">{{$error}}</div>
+    @endif
+
+    <form method="POST" action="{{$action}}" class="login-form" novalidate>
+      <input type="hidden" name="_csrf" value="{{csrf_token()}}">
+
+      <div class="form-group">
+        <label for="pin" class="form-label">PIN Akses (4-6 digit)</label>
+        <input type="password"
+               id="pin"
+               name="pin"
+               class="form-input"
+               inputmode="numeric"
+               pattern="[0-9]{4,6}"
+               maxlength="6"
+               placeholder="••••"
+               required
+               autocomplete="one-time-code"
+               autofocus>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+    </form>
+  </div>
+</div>
+@endsection

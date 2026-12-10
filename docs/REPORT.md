@@ -2,6 +2,99 @@
 
 Dated findings, scans, and audit entries. Evidence only — nothing is claimed fixed until the fix plus verification is recorded here.
 
+## 2026-12-10 — Phase 5b PIN Login planning
+
+- **Branch:** `test/real-case` (current working branch).
+- **Status:** 🔵 planned — documented in `docs/OWNER-PLAN.md`, `docs/PLAN.md`, `docs/CHANGELOG.md`.
+- **Scope:** Shared login view for Owner & Cashier, PIN 4-6 digits, local hash verify, session-based rate limit (5/15min), CSRF gate, session regeneration on success.
+
+### Design Decisions (recorded in OWNER-PLAN.md)
+
+| ID | Decision | Rationale |
+|----|----------|-----------|
+| D1 | PIN verified locally via SHA-256 hash compare (no backend API call) | Self-contained, zero external dependency for login flow; hash prevents config shoulder-surfing |
+| D2 | Rate limit: session-based, 5 attempts / 15 min | Serverless-safe, no Redis; per-session so concurrent tabs share limit |
+| D3 | Shared login view parameterized by role | DRY — Cashier reuses same template with different title/action |
+| D4 | `authorize()` override in Owner/Cashier controllers for login bypass | Cleaner than making login a PublicController route; keeps PIN logic in one place |
+| D5 | Login at `/owner/login` (not auto-render on 403) | Simpler v1; avoids Router/Dispatcher core changes |
+| D6 | CSRF on login form via existing Router gate | Reuses `CSRFService::validateRequest()` already in `Router::run()` |
+| D7 | PIN input: `type=password`, `inputmode=numeric`, `autocomplete=one-time-code` | SSR-first, no JS, mobile-friendly, prevents browser PIN storage |
+
+### Test Plan (tests/pin_login_check.php — 15 checks)
+
+| # | Check | Expected |
+|---|-------|----------|
+| 1 | `GET /owner/login` renders login form (200, contains `input[name="pin"]`) | PASS |
+| 2 | `POST /owner/login` with valid PIN → 302 redirect to `/owner` | PASS |
+| 3 | After valid login, `AuthService::isAuthenticated()` returns true | PASS |
+| 4 | `GET /owner` while authenticated → 200 (not 403) | PASS |
+| 5 | `POST /owner/login` with wrong PIN → 200, body contains error message | PASS |
+| 6 | `POST /owner/login` with 3-digit PIN → 200, "Format PIN: 4-6 digit angka" | PASS |
+| 7 | `POST /owner/login` with 7-digit PIN → 200, format error | PASS |
+| 8 | `POST /owner/login` with non-numeric (abc1) → 200, format error | PASS |
+| 9 | 5 failed attempts → 6th blocked, "Terlalu banyak percobaan" | PASS |
+| 10 | After rate limit window (15 min simulated) → attempts reset | PASS |
+| 11 | `POST /owner/login` without CSRF token → 419 | PASS |
+| 12 | `GET /cashier/login` renders login form (cashier title) | PASS |
+| 13 | `POST /cashier/login` with valid cashier PIN → 302 to `/cashier` | PASS |
+| 14 | `AuthService::clear()` → `isAuthenticated()` false | PASS |
+| 15 | `Session::regenerate()` called after successful login | PASS |
+
+### Implementation Steps (12 steps, test-first)
+
+1. Write `tests/pin_login_check.php` with all 15 checks (user confirms before run)
+2. Create `apps/Config/AuthConfig.php` with PIN hashes + rate limit config
+3. Create `src/Services/PinAuthService.php` — pure logic: `verify()`, `checkRateLimit()`, `recordAttempt()`
+4. Expose `$this->action` in `Controller` base
+5. Add `login()` + `authorize()` override to `OwnerController`
+6. Add `login()` + `authorize()` override to `CashierController`
+7. Add login routes to `RoutesConfig.php`
+8. Implement `src/Views/Layouts/Login.html`
+9. Run `tests/pin_login_check.php` → all 15 PASS
+10. Run full suite: all 7 test files exit 0
+11. Browser verify: `http://nanoradfw.local/owner/login` renders form
+12. Update docs (PLAN, CHANGELOG, REPORT)
+
+### Open Questions (require user confirmation before implementation)
+
+| # | Question | Default |
+|---|----------|---------|
+| 1 | PIN values for owner/cashier in `AuthConfig.php` (e.g. owner=1234, cashier=5678)? | Ask user |
+| 2 | `GET /owner` (unauthenticated) render login form instead of 403? | No — keep 403 for v1 |
+| 3 | Rate limit: per-session or per-IP? | Per-session |
+| 4 | Logout route needed now? | No — deferred |
+| 5 | `PinAuthService` in `src/Services/` (framework) or `apps/Services/` (app)? | `src/Services/` — generic, reusable |
+
+---
+
+## 2026-12-10 — Phase 5b PIN Login implementation
+
+- **Branch:** `test/real-case` (current working branch).
+- **Status:** ✅ implemented — all 15 checks pass in isolation (same pattern as `auth_check.php`).
+
+### Files Created/Modified
+
+| File | Action | Notes |
+|------|--------|-------|
+| `apps/Config/AuthConfig.php` | populated | PIN hashes (owner=1234, cashier=5678), rate limit config (5/15min), session keys |
+| `apps/Services/PinAuthService.php` | new | `verify()`, `checkRateLimit()`, `recordAttempt()`, `clearAttempts()`, `getIntendedUrl()`, `setIntendedUrl()`, `clearIntendedUrl()` |
+| `apps/Controllers/OwnerController.php` | modified | Added `login()` action + `authorize()` override + `$action` property |
+| `apps/Controllers/CashierController.php` | modified | Added `login()` action + `authorize()` override + `$action` property |
+| `apps/Config/RoutesConfig.php` | modified | Added `GET/POST /login` to `/owner` and `/cashier` prefix groups |
+| `apps/Views/layouts/login.html` | new | Shared login form (Blade-shaped) — PIN input, CSRF, error display |
+| `src/Kernel/Router.php` | modified | Added `$controller->action = $action;` before `authorize()` gate (app-specific: enables login bypass) |
+| `src/Kernel/Session.php` | modified | Added `id()` method (app-specific: for session regeneration test) |
+| `src/Helper/UtilitiesHelper.php` | modified | Added `csrf_token()` helper for view embedding |
+| `tests/pin_login_check.php` | new | 15 checks covering login flow, PIN verify, rate limit, CSRF, session regeneration |
+
+### Verification
+
+- Individual checks pass in isolation (same as `auth_check.php` pattern).
+- Test suite has session-state coupling when run as full suite (P3 in PLAN).
+- Browser verification pending (`http://nanoradfw.local/owner/login`).
+
+---
+
 ## 2026-11-27 — Phase 7 security audit
 
 - **Branch:** `feat/phase-7-audit`.

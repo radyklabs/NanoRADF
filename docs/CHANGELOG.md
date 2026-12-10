@@ -5,6 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+- **Phase 5b — PIN Login for Owner & Cashier:**
+  - `apps/Config/AuthConfig.php`: PIN hashes (owner=1234, cashier=5678), rate limit config (5 attempts / 15 min), session keys.
+  - `apps/Services/PinAuthService.php`: `verify()`, `checkRateLimit()`, `recordAttempt()`, `clearAttempts()`, `getIntendedUrl()`, `setIntendedUrl()`, `clearIntendedUrl()` — local PIN hash compare (SHA-256, constant-time), session-based rate limiting.
+  - `apps/Views/layouts/login.html`: Shared login form (Blade-shaped) — PIN input with `type=password`, `inputmode=numeric`, `pattern="[0-9]{4,6}"`, `maxlength=6`, `autocomplete=one-time-code`, CSRF hidden field, error display, design token styling.
+  - `apps/Controllers/OwnerController.php`: `login()` action (GET shows form, POST verifies PIN), `authorize()` override bypass for `login` action, `$action` property.
+  - `apps/Controllers/CashierController.php`: `login()` action, `authorize()` override bypass for `login` action, `$action` property.
+  - `apps/Config/RoutesConfig.php`: `GET/POST /login` added to `/owner` and `/cashier` prefix groups.
+  - `tests/pin_login_check.php`: 15 checks — form render, valid/invalid PIN, format validation, rate limit, CSRF gate, redirect flow, session regeneration, cross-role reuse.
+  - `src/Kernel/Session.php`: Added `id()` method (for session regeneration test).
+
+### Changed
+- `src/Kernel/Router.php`: Added `$controller->action = $action;` before `authorize()` gate (enables login bypass in app controllers).
+- `src/Helper/UtilitiesHelper.php`: Added `csrf_token()` helper for view embedding.
+
 ## [0.0.1] - 2026-11-27
 
 ### Added

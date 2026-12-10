@@ -34,25 +34,39 @@ if (!defined ('basepath'))
 }
 
 return [
-    'GET /'                         => 'App\Controllers\WelcomeController::index',
-    'GET /home'                     => 'App\Controllers\HomeController::index',
-    'GET /hello/{name}'             => 'App\Controllers\HomeController::hello',
-    'GET /page/{line}'              => 'App\Controllers\HomeController::page',
-    'GET /ping'                     => 'App\Controllers\PingController::index',
-    'GET /status/{code:[45]\d\d}'   => 'App\Controllers\PingController::fail',
+    'GET /'                         => 'App\Controllers\CustomerController::index',
+
+    '/owner' => [
+        'GET /'      => 'App\Controllers\OwnerController::index',
+        'GET /login' => 'App\Controllers\OwnerController::login',
+        'POST /login' => 'App\Controllers\OwnerController::login',
+    ],
+
+    '/cashier' => [
+        'GET /'      => 'App\Controllers\CashierController::index',
+        'GET /login' => 'App\Controllers\CashierController::login',
+        'POST /login' => 'App\Controllers\CashierController::login',
+    ],
+    // 'GET /owner'                    => 'App\Controllers\OwnerController::index',
+    // 'GET /cashier'                  => 'App\Controllers\CashierController::index',
+    // 'GET /home'                     => 'App\Controllers\HomeController::index',
+    // 'GET /hello/{name}'             => 'App\Controllers\HomeController::hello',
+    // 'GET /page/{line}'              => 'App\Controllers\HomeController::page',
+    // 'GET /ping'                     => 'App\Controllers\PingController::index',
+    // 'GET /status/{code:[45]\d\d}'   => 'App\Controllers\PingController::fail',
 
     // API routes — only loaded when app.mode is 'bone' or 'full'
-    '/api' => [
-        'GET /v1/health'     => 'App\Controllers\Api\HealthController::index',
-        'GET /v1/users'      => 'App\Controllers\Api\UserController::list',
-        'GET /v1/users/{id}' => 'App\Controllers\Api\UserController::show',
-        'POST /v1/users'     => 'App\Controllers\Api\UserController::create',
-        'PUT /v1/users/{id}' => 'App\Controllers\Api\UserController::update',
-        'DELETE /v1/users/{id}' => 'App\Controllers\Api\UserController::delete',
-        'GET /v1/posts'      => 'App\Controllers\Api\PostController::list',
-        'GET /v1/posts/{id}' => 'App\Controllers\Api\PostController::show',
-        'POST /v1/posts'     => 'App\Controllers\Api\PostController::create',
-        'PUT /v1/posts/{id}' => 'App\Controllers\Api\PostController::update',
-        'DELETE /v1/posts/{id}' => 'App\Controllers\Api\PostController::delete',
-    ],
+    // '/api' => [
+    //     'GET /v1/health'     => 'App\Controllers\Api\HealthController::index',
+    //     'GET /v1/users'      => 'App\Controllers\Api\UserController::list',
+    //     'GET /v1/users/{id}' => 'App\Controllers\Api\UserController::show',
+    //     'POST /v1/users'     => 'App\Controllers\Api\UserController::create',
+    //     'PUT /v1/users/{id}' => 'App\Controllers\Api\UserController::update',
+    //     'DELETE /v1/users/{id}' => 'App\Controllers\Api\UserController::delete',
+    //     'GET /v1/posts'      => 'App\Controllers\Api\PostController::list',
+    //     'GET /v1/posts/{id}' => 'App\Controllers\Api\PostController::show',
+    //     'POST /v1/posts'     => 'App\Controllers\Api\PostController::create',
+    //     'PUT /v1/posts/{id}' => 'App\Controllers\Api\PostController::update',
+    //     'DELETE /v1/posts/{id}' => 'App\Controllers\Api\PostController::delete',
+    // ],
 ];

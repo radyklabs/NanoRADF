@@ -44,5 +44,6 @@ class PrivateController extends BaseController
     public function authorize (): bool
     {
         return AuthService::isAuthenticated ();
+        // return true; // TODO: implement login check
     }
 }

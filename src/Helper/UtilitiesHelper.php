@@ -65,3 +65,14 @@ function classlist (array $classes): string
 
     return $names === [] ? '' : 'class="'.e (implode (' ', $names)).'"';
 }
+
+/**
+ * Get the current CSRF token for form embedding.
+ *
+ * @since  0.0.1
+ * @return string
+ */
+function csrf_token (): string
+{
+    return \System\Services\CSRFService::token ();
+}

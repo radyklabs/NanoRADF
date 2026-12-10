@@ -511,6 +511,13 @@ final class Router
         [$class, $action] = self::resolve ($target);
             $controller = new $class ();
 
+        // Set current action on controller BEFORE authorize() gate
+        // so controllers can bypass auth for specific actions (e.g., login).
+        if ($controller instanceof Controller)
+        {
+            $controller->action = $action;
+        }
+
         // Gate runs before the action; Phase 5 overrides `authorize()` on
         // private/api controllers.
         if ($controller instanceof Controller && !$controller->authorize ())

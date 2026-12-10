@@ -163,4 +163,16 @@ final class Session
             'samesite' => $params['samesite'],
         ]);
     }
+
+    /**
+     * Get the current session ID.
+     *
+     * @since  0.0.1
+     * @return string
+     */
+    public static function id (): string
+    {
+        self::start ();
+        return session_id ();
+    }
 }

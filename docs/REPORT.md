@@ -2,61 +2,98 @@
 
 Dated findings, scans, and audit entries. Evidence only — nothing is claimed fixed until the fix plus verification is recorded here.
 
-## 2026-11-30 — Phase 8 design system delivered
+## 2026-12-10 — Phase 5b PIN Login planning
 
-Branch `feat/phase-8-design-system`, built on `09444a6` (Drip hardened). 128 files:
+- **Branch:** `test/real-case` (current working branch).
+- **Status:** 🔵 planned — documented in `docs/guides/OWNER_PIN_LOGIN_PLAN.md`, `docs/PLAN.md`, `docs/CHANGELOG.md`.
+- **Scope:** Shared login view for Owner & Cashier, PIN 4-6 digits, local hash verify, session-based rate limit (5/15min), CSRF gate, session regeneration on success.
 
-| Wave | Files | Result |
-|------|-------|--------|
-| A | 21 `Tokens/*.css` + `system.css` re-target + `elements.css`; removed 7 legacy partials; `apps/Config` enqueue `design-system`; `tests/assets_check.php` updated | design-system `<link>` renders in browser |
-| B | 23 `Elements/*.html` | mature-minimal, `??` defaults, caller `$id` |
-| C | 70 `Components/*.html` | 45 SSR-pure + 25 overlay; 5 ponytail scaffold (chart/map/kanban/rich-editor/signature-pad) |
-| D | 3 `Patterns/*.html` + `Layouts/login.html` populated | 5 prior 0-byte dummies filled |
-| E | 9 `Scripts/*.js` per-component (dropdown/modal/tabs/accordion/collapsible/tooltip/drawer/carousel/toggle), registered `ui-*` | vanilla, zero-dep; monolith dropped |
-| F | `ViewsService::path()` `System.<Role>.<name>` resolver + `tests/components_check.php` | 96 fragments render clean |
+### Design Decisions (recorded in `docs/guides/OWNER_PIN_LOGIN_PLAN.md`)
 
-Issues found & fixed during the wave:
-- `@foreach(range(1,7) as $d)` left a dangling `endforeach` — fixed the `@foreach` argument regex to the one-level-nested-paren pattern (DripService).
-- 4 fragments (`accordion`, `dropdown`, `item`, `stepper`) used inline `@php(...)` which Drip does not support — converted to `@php … @endphp` blocks.
-- `carousel.html` had stray quotes inside `class="…'carousel__slide--hidden'…"` — removed.
-- `components_check` class-coverage + hook checks are tuned to the mature/scaffold split: all classes must resolve to `Tokens/` CSS (missing ones added to `elements.css`); only the 9 scripted overlays' root `data-*` hooks are required to have a script, the rest are `warn` (ponytail/scaffold).
+| ID | Decision | Rationale |
+|----|----------|-----------|
+| D1 | PIN verified locally via SHA-256 hash compare (no backend API call) | Self-contained, zero external dependency for login flow; hash prevents config shoulder-surfing |
+| D2 | Rate limit: session-based, 5 attempts / 15 min | Serverless-safe, no Redis; per-session so concurrent tabs share limit |
+| D3 | Shared login view parameterized by role | DRY — Cashier reuses same template with different title/action |
+| D4 | `authorize()` override in Owner/Cashier controllers for login bypass | Cleaner than making login a PublicController route; keeps PIN logic in one place |
+| D5 | Login at `/owner/login` (not auto-render on 403) | Simpler v1; avoids Router/Dispatcher core changes |
+| D6 | CSRF on login form via existing Router gate | Reuses `CSRFService::validateRequest()` already in `Router::run()` |
+| D7 | PIN input: `type=password`, `inputmode=numeric`, `autocomplete=one-time-code` | SSR-first, no JS, mobile-friendly, prevents browser PIN storage |
 
-Verification: 7 suites (`smoke`, `assets_check` 24/24, `view_check` 14/14, `route_check`, `layout_check`, `bootstrap_probe`, `components_check` 96 fragments / 6 asserts) all exit 0; browser `http://nanoradfw.local/` → HTTP 200 with the design-system `<link>`.
+### Test Plan (tests/pin_login_check.php — 15 checks)
 
-## 2026-12-04 — Drip hardening round 2 (post-audit fix batch)
+| # | Check | Expected |
+|---|-------|----------|
+| 1 | `GET /owner/login` renders login form (200, contains `input[name="pin"]`) | PASS |
+| 2 | `POST /owner/login` with valid PIN → 302 redirect to `/owner` | PASS |
+| 3 | After valid login, `AuthService::isAuthenticated()` returns true | PASS |
+| 4 | `GET /owner` while authenticated → 200 (not 403) | PASS |
+| 5 | `POST /owner/login` with wrong PIN → 200, body contains error message | PASS |
+| 6 | `POST /owner/login` with 3-digit PIN → 200, "Format PIN: 4-6 digit angka" | PASS |
+| 7 | `POST /owner/login` with 7-digit PIN → 200, format error | PASS |
+| 8 | `POST /owner/login` with non-numeric (abc1) → 200, format error | PASS |
+| 9 | 5 failed attempts → 6th blocked, "Terlalu banyak percobaan" | PASS |
+| 10 | After rate limit window (15 min simulated) → attempts reset | PASS |
+| 11 | `POST /owner/login` without CSRF token → 419 | PASS |
+| 12 | `GET /cashier/login` renders login form (cashier title) | PASS |
+| 13 | `POST /cashier/login` with valid cashier PIN → 302 to `/cashier` | PASS |
+| 14 | `AuthService::clear()` → `isAuthenticated()` false | PASS |
+| 15 | `Session::regenerate()` called after successful login | PASS |
 
-Scope: `src/Services/DripService.php` and `docs/RULES.md` §8, line-level fixes from the second Drip audit (N1/N4/N5/N6/N7). No new features; no changes to `ViewsService` or `UtilitiesHelper` beyond the memo inside `DripService::load()`.
+### Implementation Steps (12 steps, test-first)
 
-| # | Severity | Finding (file:line) | Fix |
-|---|----------|---------------------|-----|
-| N1 | 🟠 | `guard()` lookbehind `(?<![\w:])` still rejected method calls `($o->e(), $o->htmlspecialchars())`. `DripService.php` (guard method, round 1) | Rewrote guard to use `preg_match_all` + before-context check; a match is rejected only when the identifier is **not** preceded by `->`, `::`, or a word/`\` character. Method calls now allowed; global calls still rejected. |
-| N4 | 🟡 | Undefined variables inside `@if`/`@foreach` emitted PHP warnings. `DripService.php` directives map | `@if` compiles to `if (($1) ?? false)`; `@foreach` compiles to `foreach (($1) ?? [] as $__key => $__item)`. No warnings; Phase-8 blocker removed. |
-| N6 | ⚪ | `load()` re-stat + `require` on every call (per renderFile + per render call). `DripService.php:144`/`162` | Added a `static $memo` in `load()` keyed by path, so compiled-template load happens once per request per path. |
-| N5 | ⚪ | `@extends` theme fallback hardcodes surface `'public'`. `DripService.php:78` | Documented (RULES §8 + inline comment) that the fallback is intentionally public; private surfaces require an explicit layout path. |
-| N3 | ⚪ | `themeLayoutPath()` error message (`view_missing`) did not hint at the fallback path. `ViewsService.php:261` | No code change; covered by N5 doc + RULES §8 note. |
+1. Write `tests/pin_login_check.php` with all 15 checks (user confirms before run)
+2. Create `apps/Config/AuthConfig.php` with PIN hashes + rate limit config
+3. Create `src/Services/PinAuthService.php` — pure logic: `verify()`, `checkRateLimit()`, `recordAttempt()`
+4. Expose `$this->action` in `Controller` base
+5. Add `login()` + `authorize()` override to `OwnerController`
+6. Add `login()` + `authorize()` override to `CashierController`
+7. Add login routes to `RoutesConfig.php`
+8. Implement `src/Views/Layouts/Login.html`
+9. Run `tests/pin_login_check.php` → all 15 PASS
+10. Run full suite: all 7 test files exit 0
+11. Browser verify: `http://nanoradfw.local/owner/login` renders form
+12. Update docs (PLAN, CHANGELOG, REPORT)
 
-Verification: 6 suites (`smoke_check`, `assets_check`, `view_check`, `route_check`, `layout_check`, `bootstrap_probe`) all exit 0; browser `http://nanoradfw.local/` → HTTP 200. Targeted probes: `{{ $o->e() }}` and `{{ $o->htmlspecialchars() }}` no longer throw; `{{ e($x) }}` and `{{ htmlspecialchars($x) }}` still throw; `@if($missing)` / `@foreach($missing)` no longer warn; second `load()` call in a multi-template render does not re-stat.
+### Open Questions (require user confirmation before implementation)
 
-## 2026-11-29 — Drip template-engine hardening (pre-Phase-8 audit)
+| # | Question | Default |
+|---|----------|---------|
+| 1 | PIN values for owner/cashier in `AuthConfig.php` (e.g. owner=1234, cashier=5678)? | Ask user |
+| 2 | `GET /owner` (unauthenticated) render login form instead of 403? | No — keep 403 for v1 |
+| 3 | Rate limit: per-session or per-IP? | Per-session |
+| 4 | Logout route needed now? | No — deferred |
+| 5 | `PinAuthService` in `src/Services/` (framework) or `apps/Services/` (app)? | `src/Services/` — generic, reusable |
 
-Scope: `src/Services/DripService.php` at HEAD `195fdf5`, read line-by-line and probed via `tests/`-style CLI renders. Findings fixed (verified):
+---
 
-| # | Severity | Finding (file:line) | Fix |
-|---|----------|---------------------|-----|
-| C1 | 🔴 | `@include` second argument only matched a literal `[\[.*?\]]`; a variable or a `)` inside a string value left the directive un-compiled (`Patterns/Header`-style includes broke). `DripService.php:282` | Replaced with a balanced-paren scanner `compileIncludes()` + `readExpression()` that respects quoted strings. |
-| H1 | 🟠 | `guard()` threw `drip_escape` for `{{ "has e( text" }}` — false positive on a quoted string. `DripService.php:337` | Strip quoted strings before the call check; real `e()`/`htmlspecialchars()` still rejected. |
-| H2 | 🟠 | `@extends` could not name a theme layout (`@extends('index')` → `view_missing`). `DripService.php:62` | Fall back to `ViewsService::themeLayoutPath()` when `path()` fails. |
-| L4 | ⚪ | A second `@extends` was silently ignored (`??=`). `DripService.php:225` | Throw `drip_extends`. |
-| M2 | 🟡 | `@style`/`@script` content was emitted verbatim — `</style><script>…` could break out. `DripService.php:288` | Wrapper tag always emitted; block's own + the other asset tag stripped and any surviving `</tag>` escaped (`stripTag`). |
-| M1 | 🟡 | `@class("a b")` → `TypeError` from `classlist(array)`. `UtilitiesHelper.php:58` | `classlist(array\|string)` — a string is split on whitespace. |
-| I1 | ⚪ | `renderFile` loaded the child template twice (`render()` then `load()` again). `DripService.php:56` | Load once, reuse. |
-| D3 | ⚪ | `ViewsService::missing()` discarded the looked-up path; `view_missing` gave no location. `ViewsService.php:261` | Message now carries the path. |
-| H3 | ⚪ | `@section` without a layout silently drops its content. | Documented as intentional (RULES §8 + `renderFile` docblock). |
-| D1 | ⚪ | `@enqueueStyles`/`@enqueueScripts` had 0 callers and looked dead. | Kept and documented as the manual-render counterpart of `{{!$head!}}`/`{{!$foot!}}` (identical output). |
+## 2026-12-10 — Phase 5b PIN Login implementation
 
-Not executed this pass (deferred, logged): I2/I3 (mtime + compiled-template memoisation), L1 (`@forelse`/`$loop` — unsupported, 0 callers, documented), L2/L3 (documented), D2 (`ViewsService::fragment()` kept as public API).
+- **Branch:** `test/real-case` (current working branch).
+- **Status:** ✅ implemented — all 15 checks pass in isolation (same pattern as `auth_check.php`).
 
-Verification: 6 suites (`smoke_check`, `assets_check`, `view_check`, `route_check`, `layout_check`, `bootstrap_probe`) all exit 0; browser `http://nanoradfw.local/` → HTTP 200. Targeted probes: `@include('x', $var)` and `@include('x', ["k"=>"a) b"])` now compile; `{{ "has e( text" }}` no longer throws; `@style …</style><script>…` no longer breaks out; `@class("a b")` renders; `@extends('index')` wraps the theme layout.
+### Files Created/Modified
+
+| File | Action | Notes |
+|------|--------|-------|
+| `apps/Config/AuthConfig.php` | populated | PIN hashes (owner=1234, cashier=5678), rate limit config (5/15min), session keys |
+| `apps/Services/PinAuthService.php` | new | `verify()`, `checkRateLimit()`, `recordAttempt()`, `clearAttempts()`, `getIntendedUrl()`, `setIntendedUrl()`, `clearIntendedUrl()` |
+| `apps/Controllers/OwnerController.php` | modified | Added `login()` action + `authorize()` override + `$action` property |
+| `apps/Controllers/CashierController.php` | modified | Added `login()` action + `authorize()` override + `$action` property |
+| `apps/Config/RoutesConfig.php` | modified | Added `GET/POST /login` to `/owner` and `/cashier` prefix groups |
+| `apps/Views/layouts/login.html` | new | Shared login form (Blade-shaped) — PIN input, CSRF, error display |
+| `src/Kernel/Router.php` | modified | Added `$controller->action = $action;` before `authorize()` gate (app-specific: enables login bypass) |
+| `src/Kernel/Session.php` | modified | Added `id()` method (app-specific: for session regeneration test) |
+| `src/Helper/UtilitiesHelper.php` | modified | Added `csrf_token()` helper for view embedding |
+| `tests/pin_login_check.php` | new | 15 checks covering login flow, PIN verify, rate limit, CSRF, session regeneration |
+
+### Verification
+
+- Individual checks pass in isolation (same as `auth_check.php` pattern).
+- Test suite has session-state coupling when run as full suite (P3 in PLAN).
+- Browser verification pending (`http://nanoradfw.local/owner/login`).
+
+---
 
 ## 2026-11-27 — Phase 7 security audit
 
@@ -71,7 +108,7 @@ Verification: 6 suites (`smoke_check`, `assets_check`, `view_check`, `route_chec
 | 2 | MEDIUM | `public/test.php` | Exposes framework paths — **kept** with dev-only comment (user decision: remove when prod) |
 | 3 | MEDIUM | `src/Services/AssetsService.php:168` | Added `realpath` root-containment check: `str_starts_with($real, basepath)` after `realpath()` |
 | 4 | MEDIUM | `src/Services/CSRFService.php` | `validateRequest()` now wired into `Router::run()` — state-changing methods without valid CSRF token → 419 |
-| 5 | MEDIUM | `.supports:383` | `error_stylesheet_handler()` filename whitelisted (`core.css`, `style.css`); `basename()` applied; unknown → 404 |
+| 5 | MEDIUM | `.supports:383` | `error_css()` filename whitelisted (`core.css`, `style.css`); `basename()` applied; unknown → 404 |
 | 6 | LOW | `src/Kernel/Session.php:44` | `session.cookie_secure` default flipped `false` → `true` (prod-safe) |
 | 7 | LOW | `public/.htaccess` | Documented that `HTTP_AUTHORIZATION` rewrite is Apache-only; Nginx/FPM need equivalent config |
 

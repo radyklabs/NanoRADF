@@ -83,10 +83,7 @@ Senior PHP & Headless-Frontend Engineer building a minimal, zero-dependency PHP 
 - **MySQL:** `127.0.0.1:10015` (LocalWP)
 - **Bootstrap:** `public/index.php` → `public/nanoradf` → `.config` → `.supports` → `.structures` → `Boot::initiate()`
 
-- **App:** `http://nanoradfw.local` — docroot = `public/` (front controller `public/index.php` via `public/.htaccess`).
-- **PHP:** 8.3.x (LocalWP). Baca file `.envrc` untuk selalu mendapatkan path yang aktual.
-- **MySQL:** `127.0.0.1:10019` (LocalWP). `sql/local.sql` is a leftover local dump — gitignored, not a project asset.
-- CLI smoke checks: bootstrap from any CWD with `require 'public/index.php'` (see `docs/RULES.md`).
+---
 
 ## Directory Boundaries (Non-Negotiable)
 

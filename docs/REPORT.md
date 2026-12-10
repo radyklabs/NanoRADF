@@ -5,10 +5,10 @@ Dated findings, scans, and audit entries. Evidence only — nothing is claimed f
 ## 2026-12-10 — Phase 5b PIN Login planning
 
 - **Branch:** `test/real-case` (current working branch).
-- **Status:** 🔵 planned — documented in `docs/OWNER-PLAN.md`, `docs/PLAN.md`, `docs/CHANGELOG.md`.
+- **Status:** 🔵 planned — documented in `docs/guides/OWNER_PIN_LOGIN_PLAN.md`, `docs/PLAN.md`, `docs/CHANGELOG.md`.
 - **Scope:** Shared login view for Owner & Cashier, PIN 4-6 digits, local hash verify, session-based rate limit (5/15min), CSRF gate, session regeneration on success.
 
-### Design Decisions (recorded in OWNER-PLAN.md)
+### Design Decisions (recorded in `docs/guides/OWNER_PIN_LOGIN_PLAN.md`)
 
 | ID | Decision | Rationale |
 |----|----------|-----------|

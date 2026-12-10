@@ -51,7 +51,7 @@ public/   web root — only entry point (.htaccess front controller, themes/)
 src/      framework core (System\...) — Kernel, base controllers, services, views taxonomy
 apps/     application layer (App\...) — Config/RoutesConfig.php, Config/AssetsConfig.php, Services/, Controllers/, Model/, Views/
 modules/  optional HMVC (Modules\...) — <Name>/ with Manifest.json + Config/Controllers/Model/Services/Views
-docs/     RULES · PLAN · PRD · REPORT · CHANGELOG
+docs/     standards · architecture · development · guides · reference · RULES · PLAN · PRD · REPORT · CHANGELOG
 ```
 
 Autoload map (two roots, always active): `System\...` → `src/...`, `App\...` → `apps/...`, `Modules\...` → `modules/...`. `app.modules=true` registers the per-module folder/namespace templates under `modules/<Name>/`; `false`/absent leaves both roots resolving but templates unregistered.
@@ -63,6 +63,32 @@ Autoload map (two roots, always active): `System\...` → `src/...`, `App\...` �
 1. Point your web server docroot at `public/` → open **http://localhost** (or your configured vhost).
 2. Duplicate `.env.sample` to `.env` and adjust values as needed (gitignored; `app.env=local` by default; debug disclosure via `is_debug()`, driven by `app.debug`).
 3. Read [docs/RULES.md](docs/RULES.md) before changing code — especially the boot smoke check for the bootstrap dotfiles.
+4. For AI agents: start with [CLAUDE.md](CLAUDE.md) — entry point with links to all standards.
+
+## Documentation Structure
+
+```
+docs/
+├── standards/                         # Coding & architecture standards
+│   ├── CORE_DEVELOPMENT_STANDARDS.md  # Framework core (src/) standards
+│   ├── APP_DEVELOPMENT_STANDARDS.md   # App/module (apps/, modules/) standards
+│   ├── DEVELOPMENT_PROTOCOL.md        # Mandatory pre-action checklist
+│   └── PRE_ACTION_CHECKLIST.md        # Pre-action checklist (copy of .claude/pre_action_checklist.md)
+├── architecture/                      # System architecture
+│   └── ARCHITECTURE_OVERVIEW.md       # High-level architecture
+├── development/                       # Development workflow
+│   └── WORKFLOW_PROTOCOL.md           # Task execution protocol
+├── guides/                            # Task-specific guides
+│   ├── DOCS_STRUCTURE_GUIDE.md        # Documentation structure guide
+│   ├── MODULE_CREATION_GUIDE.md       # Creating HMVC modules
+│   ├── HEADLESS_MODE_GUIDE.md         # Headless API + SSR frontend
+│   ├── OWNER_PIN_LOGIN_PLAN.md        # Owner PIN login implementation plan
+│   └── OWNER_MIGRATION_SPEC.md        # Owner role migration specification
+├── reference/                         # Quick lookup
+│   └── QUICK_REFERENCE.md             # Common patterns & snippets
+├── PLAN.md · PRD.md · REPORT.md · CHANGELOG.md · RULES.md
+└── AUDIT_APPS_MODULES_2026-12-10.md   # Audit reports (dated)
+```
 
 ## License
 

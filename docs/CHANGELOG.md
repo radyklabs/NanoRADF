@@ -6,6 +6,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ## [Unreleased]
 
 ### Added
+- **Documentation Restructuring (2026-12-10):**
+  - `CLAUDE.md`: Updated as single AI agent entry point with quick start, critical rules, layer-specific standards, common tasks, emergency procedures, key decisions log.
+  - `docs/standards/CORE_DEVELOPMENT_STANDARDS.md`: Authoritative framework core (src/) development standards — PHP standards, architecture, bootstrap, view system, assets, session/auth, routing, testing, git, documentation sync, pre-action checklist, decisions log.
+  - `docs/standards/APP_DEVELOPMENT_STANDARDS.md`: Authoritative application/module (apps/, modules/) development standards — app structure, controllers, routing, views, services, models, modules, config, security, testing, patterns, do's/don'ts.
+  - `docs/architecture/ARCHITECTURE_OVERVIEW.md`: High-level architecture — request lifecycle, three-surface architecture, two-root autoload, module system, view system, asset system, session/auth, config, runtime modes, error handling, security architecture, headless communication, bootstrap dotfiles, data flow.
+  - `docs/development/WORKFLOW_PROTOCOL.md`: Development workflow protocol — task execution, phase-based development, code change workflow, git/commit workflow, testing protocol, bootstrap edit protocol, security review, documentation standards, emergency procedures, quality gates, key commands.
+  - `docs/reference/QUICK_REFERENCE.md`: Quick lookup tables — namespace mapping, controller selection, response shapes, view naming, Drip syntax, config access, session/auth, controller snippets, route format, module manifest, security headers, test commands, git conventions, emergency stops, key file locations.
+  - `docs/guides/DOCS_STRUCTURE_GUIDE.md`: Documentation structure guide — folder structure, document categories, relationships, sync rules, naming conventions, creating new documents, deprecation policy, AI agent usage, maintenance checklist.
+  - `docs/guides/MODULE_CREATION_GUIDE.md`: Step-by-step module creation guide — prerequisites, quick start script, detailed steps, verification checklist, common pitfalls, access modes, dependencies, testing.
+  - `docs/guides/HEADLESS_MODE_GUIDE.md`: Headless mode development guide — mode selection, backend development, frontend development, full package, configuration, testing, deployment, common patterns, migration, troubleshooting.
+  - Restructured `/docs` folder into standardized hierarchy: `standards/`, `architecture/`, `development/`, `guides/`, `reference/` with clear separation of concerns.
+
+### Added
 - **Phase 5b — PIN Login for Owner & Cashier:**
   - `apps/Config/AuthConfig.php`: PIN hashes (owner=1234, cashier=5678), rate limit config (5 attempts / 15 min), session keys.
   - `apps/Services/PinAuthService.php`: `verify()`, `checkRateLimit()`, `recordAttempt()`, `clearAttempts()`, `getIntendedUrl()`, `setIntendedUrl()`, `clearIntendedUrl()` — local PIN hash compare (SHA-256, constant-time), session-based rate limiting.

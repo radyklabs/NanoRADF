@@ -32,6 +32,7 @@ Definition of done (v1): all PRD acceptance criteria pass; smoke checks recorded
 | D20 | 2026-11-27 | Private guard: `PrivateController::authorize()` returns `bool` only. Router handles 403; module login handles redirect. No `exit()`/`header()` in controller. | User decision: Router must stay in control of response. |
 | D21 | 2026-11-27 | Theme resolver: interface only (`ThemeResolverInterface` already exists). `ThemeConfig['resolver']` stays `null`. `DatabaseThemeResolver` deferred to Phase 6. | User decision: no new class this phase. |
 | D22 | 2026-11-27 | `Router::dispatch()` non-throw mode: conditional error body — CLI gets inline markup (no output buffering needed), web gets themed page via `DripService::renderFile()`. `errorBody()` private method added to Router. | User decision: kondisional — CLI uses inline, non-CLI uses themed page. Theme folder naming unchanged (consistent with environment). |
+| D23 | 2026-12-10 | Documentation restructuring: split `CLAUDE.md` into domain-specific standards under `docs/standards/`, `docs/architecture/`, `docs/development/`, `docs/guides/`, `docs/reference/`. `CLAUDE.md` serves as single AI agent entry point. | Single monolithic CLAUDE.md was hard to navigate; domain-specific docs improve discoverability and maintainability. |
 
 ## Status legend
 

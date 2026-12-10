@@ -1,0 +1,16 @@
+{{-- Element: input. Needs: $name, $label, $type, $value, $placeholder, $error, $hint, $required, $disabled. --}}
+@php
+    $name        = $name ?? '';
+    $label       = $label ?? '';
+    $type        = $type ?? 'text';
+    $value       = $value ?? '';
+    $placeholder = $placeholder ?? '';
+    $error       = $error ?? '';
+    $hint        = $hint ?? '';
+    $required    = $required ?? false;
+    $disabled    = $disabled ?? false;
+@endphp
+@if($label !== '')<label for="in-{{ $name }}">{{ $label }} @if($required)<span aria-hidden="true">*</span>@endif</label>@endif
+<input id="in-{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ $value }}" placeholder="{{ $placeholder }}" @if($required)required @endif@if($disabled)disabled @endif@if($error !== '')aria-invalid="true" @endif>
+@if($hint !== '')<div class="hint">{{ $hint }}</div>@endif
+@if($error !== '')<div class="error" role="alert">{{ $error }}</div>@endif

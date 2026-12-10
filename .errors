@@ -8,13 +8,13 @@ $common = realpath (__DIR__).sep.'.supports';
 
 if (is_readable ($common)) {require_once ($common);
 
-System\error_css();}
+System\error_stylesheet_handler();}
 
 http_response_code ($code ?? basepath);
 
 header ('Content-Type: text/html; charset=utf-8');
 
-if (isset ($th) && $th->getMessage() === 'env') {$code = 'ErrorEnv';}
+if (isset ($th) && $th->getMessage() === 'env') {$code = 'env';}
 
 $pattern = [realpath (__DIR__), 'src', 'Views', 'Errors', '%s.html'];
 

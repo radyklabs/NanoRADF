@@ -1,0 +1,9 @@
+{{-- Code block. Needs: $code, $lang, $label. --}}
+@php
+    $code = $code ?? ''; $lang = $lang ?? ''; $label = $label ?? '';
+@endphp
+<figure class="code-block" data-copy>
+@if($label !== '')<figcaption class="code-block__label">{{ $label }} @if($lang !== '')<span class="muted">· {{ $lang }}</span>@endif</figcaption>@endif
+<pre><code class="lang-{{ $lang }}">{{ $code }}</code></pre>
+<button type="button" class="button button--ghost button--sm code-block__copy" data-copy-trigger aria-label="Copy code">Copy</button>
+</figure>

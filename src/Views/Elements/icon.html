@@ -1,0 +1,11 @@
+{{-- Element: icon. $id caller-supplied for reusable instances.
+ * Mature-minimal: renders a slot span; a real icon set is a ponytail: upgrade
+ * path (inline SVG path map), out of NFR-1 zero-dep scope for now. --}}
+@php
+    $id   = $id ?? '';
+    $name = $name ?? '';
+    $size = $size ?? 'md';
+    $label = $label ?? '';
+@endphp
+@if($label !== '')<span class="sr-only">{{ $label }}</span>@endif
+<span class="icon icon--{{ $size }}" data-icon="{{ $name }}" @if($id !== '')id="{{ $id }}" @endif aria-hidden="true"></span>

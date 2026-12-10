@@ -232,16 +232,16 @@ function blackwall (Throwable $th)
     }
     else {error_log ("[{$status}] {$message}");}
     
-    if (!function_exists ('error_css'))
+    if (!function_exists ('error_stylesheet_handler'))
     {
         $common = realpath (__DIR__).sep.'.supports';
         if (is_readable ($common)) {require_once ($common);}
     }
 
-    error_css();
+    error_stylesheet_handler();
     header ('Content-Type: text/html; charset=utf-8', true, $status);
     
-    echo "<link rel=\"stylesheet\" href=\"/exception/core.css\"/>";
+    echo "<link rel=\"stylesheet\" href=\"/exception/error.css\"/>";
     exit ("<notice><h1>{$status} {$heading}</h1><p>{$message}</p></notice>{$trace_section}{$footer}");
 }
 

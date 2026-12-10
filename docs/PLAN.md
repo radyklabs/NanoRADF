@@ -178,6 +178,79 @@ Definition of done (v1): all PRD acceptance criteria pass; smoke checks recorded
 - **Release (2026-11-27):** `v0.0.1` — first release. Tag created via `release-tag.yml` workflow (annotated, `github-actions[bot]`).
 - Verification: audit ledger complete; release workflow rules satisfied.
 
+### Phase 8 — Design system from curated requirement list ✅
+- **Depends on:** Phases 0–7. **Owner:** main thread. **Baseline:** `195fdf5` (pre-Phase-8). **Research:** `docs/DESIGN-SYSTEM.md`.
+- **Folder rule (owner fact):** all design-system CSS → `src/Views/Tokens/` only. `src/Views/Styles/` is for CSS **outside** the design system (existing `Styles/Errors/core.css` stays there). No new role folder without a recorded decision.
+- **Source rule:** the collection at `D:\Www\miniradf\app\system\Templates` is a **requirement file list** (124 files). Read each file's needs first; write NanoRADF implementations independently from verified repos. Claim provenance only after reading source before writing.
+- **Naming rule:** collection `.drip` → NanoRADF `.html`; lowercase filenames; `variant` → `tone` (`bad`/`ok`/`warn`); no random IDs (caller supplies `$id`); `{{ }}` escapes, `{{! !}}` raw only for vetted content; conditional attributes via `@if`, never quoted strings inside `{{ }}`.
+
+#### Files to create — complete list (no omissions)
+
+**A. Design-system CSS → `src/Views/Tokens/` (21 files, from `Assets/css/ds/`)**
+
+| # | File | Role |
+|---|------|------|
+| 1 | `tokens.css` | primitive → semantic → component variables |
+| 2 | `base.css` | reset & base element rules |
+| 3 | `typography.css` | type scale |
+| 4 | `layout.css` | flex, grid, display, position, sizing |
+| 5 | `spacing.css` | margin & padding utilities |
+| 6 | `forms.css` | form controls & validation states |
+| 7 | `buttons.css` | button variants & sizes |
+| 8 | `cards.css` | cards & surfaces |
+| 9 | `tables.css` | table variants |
+| 10 | `badges.css` | badges & tags |
+| 11 | `navigation.css` | nav, breadcrumb, side-nav |
+| 12 | `modals.css` | modals & dialogs |
+| 13 | `tooltips.css` | tooltips & popovers |
+| 14 | `toggle.css` | switch/toggle |
+| 15 | `notifications.css` | toasts & inline alerts |
+| 16 | `loading.css` | spinners, dots, skeleton |
+| 17 | `animations.css` | keyframes & animation utilities |
+| 18 | `utilities.css` | radius, shadows, cursor, opacity |
+| 19 | `a11y.css` | sr-only, focus ring, reduced motion, high contrast |
+| 20 | `responsive.css` | breakpoints sm–2xl |
+| 21 | `design-system.css` | entry point; `@import` at top with `layer()` syntax |
+
+Existing `Tokens/System.css`, `color.css`, `space.css`, `typography.css`, `elevation.css`, `form.css`, `nav.css`, `motion.css`, `media.css` are reconciled with this set (no duplicate rule ownership). `System.css` must be enqueued in `apps/Config/AssetsConfig.php` or imported by an enqueued stylesheet.
+
+**B. CSS outside design system → `src/Views/Styles/` (0 new files)**
+
+`Styles/Errors/core.css` already exists and stays. The 5 collection files `components.css`, `default.css`, `errors.css`, `tools.css`, `wiki.css` are app-level CSS — **not** created in Phase 8 unless a real app page needs them (deferred, not part of this phase).
+
+**C. Elements → `src/Views/Elements/` (23 files, from `Elements/`)**
+
+`aspect-ratio`, `avatar`, `badge`, `button`, `checkbox`, `chip`, `gravatar`, `icon`, `image`, `input`, `kbd`, `label`, `progress`, `radio`, `search-box`, `select`, `skeleton`, `skip-link`, `spinner`, `sr-only`, `textarea`, `theme-toggle`, `truncate` — each `.html`.
+
+**D. Components → `src/Views/Components/` (70 files, from `Components/`)**
+
+`accordion`, `ads`, `alert`, `announce`, `back-to-top`, `breadcrumb`, `button-group`, `calendar`, `callout`, `card`, `carousel`, `chart`, `code-block`, `collapsible`, `color-picker`, `color-swatch`, `command-palette`, `confirm-dialog`, `container`, `context-menu`, `cookie-consent`, `copy-button`, `data-table`, `date-picker`, `drawer`, `dropdown`, `empty-state`, `empty`, `fieldset`, `file-input`, `file-upload`, `flex`, `form-group`, `grid`, `hover-card`, `iframe`, `input-group`, `item`, `kanban`, `list-group`, `map`, `markdown`, `modal`, `nav-menu`, `offline-indicator`, `otp-input`, `pagination`, `password-input`, `popover`, `qrcode`, `range-slider`, `rating`, `rich-editor`, `scroll-area`, `separator`, `signature-pad`, `social-links`, `stat-card`, `stepper`, `switch`, `table`, `tabs`, `tag-input`, `timeline`, `toast`, `tooltip`, `tree-view-item`, `tree-view`, `user-menu`, `video` — each `.html`.
+
+**E. Patterns → `src/Views/Patterns/` (3 files, from `Patterns/`)**
+
+`footer.html`, `header.html`, `sidebar.html`.
+
+**F. Scripts → `src/Views/Scripts/` (2 files, from `Assets/js/`)**
+
+`components.js`, `scaffolding.js` — vanilla, progressive enhancement only. Every `data-*` selector must match a fragment attribute; guard `event.target instanceof Element`.
+
+**G. Service & tests (2 files)**
+
+- `src/Services/ViewsService.php` — add `System.<role>.<name>` resolution to `src/Views/<Role>/<name>.html` via path constants.
+- `tests/components_check.php` — render every fragment with empty + sample data; assert no `&quot;` in attributes, no duplicate static IDs, every `class` resolves to CSS, every JS hook exists in HTML, and the CSS enqueue chain produces a `<link>`.
+
+**Phase 8 file total: 21 CSS + 23 elements + 70 components + 3 patterns + 9 scripts + 1 service + 1 test = 128 files.** (Revised from 121: the plan's single `components.js`/`scaffolding.js` was split into 9 per-component scripts per owner direction; `elements.css` added to cover element/component classes.) No file outside this list is created without a recorded decision.
+
+#### Verification gate (before any commit)
+1. Requirement matrix written and confirmed before coding (`docs/DESIGN-SYSTEM.md` §10).
+2. CSS chain: `@import` top-level → enqueue → rendered `<link>` → browser.
+3. Render all 96 fragments; read output; no `&quot;` in attributes.
+4. Class coverage: every fragment class has a rule in `Tokens/`.
+5. JS↔HTML hook cross-check; no dead selectors.
+6. No duplicate static IDs; caller-supplied `$id` for reusable fragments.
+7. All existing suites + `components_check` green; browser probe `http://nanoradfw.local` 200.
+8. Docs sync: PLAN, PRD, REPORT, CHANGELOG, README, DESIGN-SYSTEM.
+
 ## Parallelism map
 
 | Wave | Phases | Can be started when |
@@ -197,6 +270,9 @@ Definition of done (v1): all PRD acceptance criteria pass; smoke checks recorded
 
 | Date | Result | Evidence |
 |------|--------|----------|
+| 2026-11-30 13:00 | **Phase 8 — Design system complete (128 files).** Wave A: 21 CSS tokens + system.css entry + elements.css, 7 legacy partials removed, design-system enqueued (assets_check updated). Wave B: 23 elements. Wave C: 70 components (45 SSR-pure + 25 overlay; chart/map/rich-editor/signature-pad/kanban = ponytail scaffold). Wave D: 3 patterns + login layout populated (5 dummy filled). Wave E: 9 per-component scripts (dropdown/modal/tabs/accordion/collapsible/tooltip/drawer/carousel/toggle), registered in AssetsConfig, monolith components.js/scaffolding.js dropped. Wave F: System.<role>.<name> resolver in ViewsService::path() + tests/components_check.php (96 fragments render clean, no &quot; leak, no dup id, class coverage, scripted-hook check, CSS <link>). | 7 suites PASS (incl. components_check); browser / HTTP 200; design-system <link> rendered |
+| 2026-12-04 10:00 | **Drip hardening round 2 (post-audit fix batch).** Fixed N1 guard false-positive for method calls (`$obj->e()` now allowed; bare global still rejected). N4: `@if`/`@foreach` null-coalesced to avoid undefined-var warnings. N6/N7: `load()` memoises compiled template per request (no repeated `filemtime`/`require`). N3/N5: documented public-surface fallback for `@extends` theme layout; private surfaces require explicit layout path. Updated `docs/RULES.md` §8 Drip with all behaviour. | `view_check` + 5-suite; browser `/welcome` 200 OK; targeted probes in `docs/REPORT.md` |
+| 2026-11-29 20:30 | **Drip template-engine hardening (pre-Phase-8).** Read `DripService` line-by-line at `195fdf5` + probed. Fixed: C1 `@include` arg scanner (variable / expression / `)` in string), H1 guard false-positive on quoted strings, H2 `@extends` → theme layout fallback (+ `ViewsService::themeLayoutPath`), L4 double `@extends` throws, M2 `@style`/`@script` breakout sanitisation, M1 `classlist(string|array)`, I1 no double-load, D3 missing-path error. Documented H3 (`@section` layout-only) + D1 (`@enqueue*` vs `$head/$foot`). `e()` kept (166 compiled callers) — H1 answered: removing `e()` not viable. Deferred: I2/I3, L1–L3, D2. | 6-suite all exit 0; browser HTTP 200; targeted probes in `docs/REPORT.md` 2026-11-29 |
 | 2026-11-27 11:04 | **Phase 6 (partial) — error page conditional body.** `Router::dispatch()` non-throw mode: `errorBody()` private method added — CLI → inline markup, web → themed via `DripService::renderFile()`. Theme folder naming: confirmed unchanged (consistent with environment). 7-suite all PASS. | `tests/*` all PASS; lint clean |
 | 2026-11-27 09:20 | **Phase 5 complete — session, auth storage, CSRF, guards.** `src/Kernel/Session.php` (final class, lazy writer-starts-session design per user decision; reader `get()` never starts, writer `set()`/`forget()` start session), `src/Services/AuthService.php` (storage-only, no `refresh()` — login/refresh is module responsibility per user decision), `src/Services/CSRFService.php` (per-session token, `regenerate()` for module login hook, `hash_equals` constant-time compare), `src/Config/AuthConfig.php` (fail-closed default `api_validator: null`). Auth guards: `PrivateController::authorize()` → `AuthService::isAuthenticated()` (no exit/header — Router handles 403); `ApiController::authorize()` → Bearer header + configurable validator via `gconfig('auth')['api_validator']` (no validator → 401). `.env.sample` documents `session.cookie_*` and `auth.token_*` keys. Tests: `tests/auth_check.php` (17 checks, all PASS). 5-suite + bootstrap_probe all green. | `tests/auth_check.php` PASS 17/0; `smoke_check`/`assets_check`/`view_check`/`route_check`/`layout_check`/`bootstrap_probe` all exit 0; lint all 7 PHP files clean |
 | 2026-11-26 09:05 | **Phase 3 complete — Welcome module end-to-end.** All `modules/Welcome/` files populated (Manifest.json, Config/WelcomeConfig.php, Controllers/WelcomeController.php, Model/WelcomeModel.php, Services/WelcomeService.php, Views/welcome/index.html, Views/welcome/meta.html). Route registered in `apps/Config/RoutesConfig.php`. Fix: added missing `use function System\genv;` in `src/Services/ViewsService.php` for module-view resolution. Fix: `@include('meta')` → `@include('welcome.meta')` in welcome template. All tests PASS (smoke, route 15/15, view 14/14, assets 24/24, layout). `/welcome` renders 200 OK with theme layout via Drip engine. | `tests/smoke_check.php`, `route_check.php`, `view_check.php`, `assets_check.php`, `layout_check.php` all PASS; render_probe confirmed 200 + full HTML body |
@@ -213,6 +289,7 @@ Definition of done (v1): all PRD acceptance criteria pass; smoke checks recorded
 |----|-------|----------|--------|----------|
 | P1 | `allPatterns()` / `patternMap()` return patterns in config-file order — ambiguous when prefixes overlap (`/css/{*}` vs `/system/css/{*}`). Sort descending by prefix length before matching to guarantee longest-prefix-wins. | Medium | ⚠️ pending | AssetsService.php:226,355 |
 | P2 | Dead methods `regex()`, `matchPattern()`, `expand()` removed in Phase 4b. | Low | ✅ done | AssetsService.php (removed) |
+| P3 | Five design-system components are mature scaffolds (`data-ponytail`): `chart` (SVG/canvas plot), `map` (tiles provider), `kanban` (pointer-events drag & drop), `rich-editor` (WYSIWYG), `signature-pad` (canvas capture). All need an external library or a browser canvas implementation, which conflicts with NFR-1 zero-runtime-dependency. Upgrade path: implement each as a zero-dep vanilla JS module in `src/Views/Scripts/` (one file per component, matching the Wave-E split), register in `apps/Config/AssetsConfig.php`, and remove the `data-ponytail` marker once real behavior is verified. | Medium | ⚠️ deferred (future feature) | `src/Views/Components/{chart,map,kanban,rich-editor,signature-pad}.html` |
 
 ## Open risks
 

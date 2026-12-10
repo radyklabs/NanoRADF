@@ -1,0 +1,16 @@
+{{-- Timeline. Needs: $items (title/body/time). --}}
+@php
+    $items = $items ?? [];
+@endphp
+<ol class="timeline" role="list">
+@foreach($items as $item)
+<li class="timeline__item">
+<span class="timeline__dot" aria-hidden="true"></span>
+<div class="timeline__body">
+@if(isset($item['time']) && $item['time'] !== '')<time class="timeline__time muted">{{ $item['time'] }}</time>@endif
+<div class="timeline__title">{{ $item['title'] ?? '' }}</div>
+@if(isset($item['body']) && $item['body'] !== '')<div class="timeline__text">{{ $item['body'] }}</div>@endif
+</div>
+</li>
+@endforeach
+</ol>

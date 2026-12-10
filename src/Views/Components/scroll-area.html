@@ -1,0 +1,7 @@
+{{-- Scroll area. Needs: $content, $maxHeight. --}}
+@php
+    $content=$content??''; $maxHeight=$maxHeight??'20rem';
+@endphp
+<div class="scroll-area" data-scroll-area style="max-height:{{ $maxHeight }}" tabindex="0">
+{{! $content !}}
+</div>

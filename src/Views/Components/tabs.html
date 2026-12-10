@@ -1,0 +1,14 @@
+{{-- Tabs. Needs: $tabs (label/content), $id. Behavior: Wave E tabs.js. --}}
+@php
+    $tabs=$tabs??[]; $id=$id??'tabs';
+@endphp
+<div class="tabs" data-tabs @if($id !== '')id="{{ $id }}" @endif>
+<div class="tabs__list" role="tablist">
+@foreach($tabs as $i => $tab)
+<button type="button" role="tab" id="tab-{{ $id }}-{{ $i }}" data-tab aria-selected="{{ $i === 0 ? 'true' : 'false' }}" aria-controls="tabpanel-{{ $id }}-{{ $i }}" class="tabs__tab {{ $i === 0 ? 'tabs__tab--active' : '' }}">{{ $tab['label'] ?? '' }}</button>
+@endforeach
+</div>
+@foreach($tabs as $i => $tab)
+<div role="tabpanel" id="tabpanel-{{ $id }}-{{ $i }}" data-tab-panel aria-labelledby="tab-{{ $id }}-{{ $i }}" @if($i > 0)hidden @endif>{{ $tab['content'] ?? '' }}</div>
+@endforeach
+</div>

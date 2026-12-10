@@ -1,0 +1,6 @@
+{{-- Element: skip-link. Needs: $href, $label. --}}
+@php
+    $href  = $href ?? '#main';
+    $label = $label ?? 'Skip to content';
+@endphp
+<a class="skip-link" href="{{ $href }}">{{ $label }}</a>

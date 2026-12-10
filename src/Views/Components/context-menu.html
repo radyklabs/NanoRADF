@@ -1,0 +1,9 @@
+{{-- Context menu. Needs: $items. Behavior: Wave E. --}}
+@php
+    $items=$items??[]; $id=$id??'ctx';
+@endphp
+<div class="context-menu" data-context-menu id="{{ $id }}" hidden role="menu" aria-hidden="true">
+@foreach($items as $item)
+@if($item['type']??'item' === 'separator')<hr class="dropdown__separator" role="separator">@else<button type="button" class="dropdown__item" role="menuitem" data-ctx-item>{{ $item['label'] ?? '' }}</button>@endif
+@endforeach
+</div>

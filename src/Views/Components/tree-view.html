@@ -1,0 +1,24 @@
+{{-- Tree view. Needs: $nodes (label/children), $id. Behavior: Wave E. --}}
+@php
+    $nodes = $nodes ?? [];
+    $id    = $id ?? '';
+@endphp
+<div class="tree-view" data-tree-view role="tree" @if($id !== '')id="{{ $id }}" @endif>
+@foreach($nodes as $node)
+@php
+    // Render one node + its (single-level) children as server-built HTML.
+    $label   = e ($node['label'] ?? '');
+    $kids    = $node['children'] ?? [];
+    $childOut = '';
+    foreach ($kids as $kid)
+    {
+        $childOut .= '<li role="treeitem"><span class="tree-view__label">'.e ($kid['label'] ?? $kid).'</span></li>';
+    }
+@endphp
+<li role="treeitem"><span class="tree-view__label">{{ $label }}</span>
+@if(count($kids))
+<ul class="tree-view__list" role="group">{{! $childOut !}}</ul>
+@endif
+</li>
+@endforeach
+</div>

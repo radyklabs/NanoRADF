@@ -13,12 +13,27 @@
  * - `{{!$var!}}` prints raw, for HTML you already trust.
  * - `{{-- … --}}` is dropped entirely.
  * - `@extends`, `@section`, `@yield` build the page out of a layout.
+ *   `@extends` may name a theme layout file (e.g. `index`) as well as an
+ *   app/module/system view. `@section`/`@yield` only have effect inside a
+ *   layout — a section opened in a view that renders without any layout is
+ *   not printed anywhere (by design).
  * - `@include` pulls in another view, sharing the variables in scope.
- * - `@if / @elseif / @else / @endif` and `@foreach / @endfor` for control flow.
- * - `@style … @endstyle` and `@script … @endscript` for inline assets.
- * - `@php … @endphp` for the odd case that needs real PHP.
- * - `@class` for conditional class lists, `@enqueueStyles`/`@enqueueScripts`
- *   for the asset tags.
+ *   The second argument may be a literal array, a variable, or any
+ *   expression; a `)` inside a quoted string does not end the argument.
+ * - `@if / @elseif / @else / @endif` and `@foreach / @endfor` for control
+ *   flow. `@for / @endfor` for C-style loops.
+ * - `@style … @endstyle` and `@script … @endscript` wrap their content in a
+ *   `<style>`/`<script>` tag. Write the inner content only — any
+ *   `<style>`/`<script>` markup you add inside is stripped, so content
+ *   cannot break out of the wrapper.
+ * - `@php … @endphp` runs real PHP; directives are not compiled inside it.
+ * - `@class` echoes a `class="…"` attribute from a list, a `name => enabled`
+ *   map, or a plain `"a b c"` string.
+ * - `@enqueueStyles`/`@enqueueScripts` echo the current face asset tags.
+ *   Identical to the auto-injected `{{!$head!}}`/`{{!$foot!}}` variables;
+ *   use them when rendering a view manually (without `ViewsService::render`
+ *   injecting those variables) or when you need the tags at a different
+ *   position than `<head>`/`<body>`.
  *
  * A directive or echo written inside an HTML comment is unwrapped and compiled,
  * so a template still previews as plain static HTML. Unknown `@word` sequences
@@ -53,14 +68,27 @@ final class DripService
     public static function renderFile (string $path, array $data = [], ?string $layoutPath = null, ?string $context = null): string
     {
         $sections = [];
-        $body     = self::render ($path, $data, $sections, $context);
+        $template = self::load ($path);
+        $body     = ($template['render']) ($data, $sections, $context);
 
         $layout = $layoutPath;
 
-        if ($layout === null)
+        if ($layout === null && $template['extends'] !== null)
         {
-            $template = self::load ($path);
-            $layout   = $template['extends'] === null ? null : ViewsService::path ($template['extends'], $context);
+            try
+            {
+                $layout = ViewsService::path ($template['extends'], $context);
+            }
+            catch (\RuntimeException)
+            {
+                // The name is not an app/module/system view — treat it as a
+                // theme layout file name (e.g. `@extends('index')`).
+                // Fallback to a theme layout. The surface is always 'public' for
+            // normal view rendering because theme layouts live under the public
+            // theme folder. If a private surface is needed, callers must pass an
+            // explicit layout path via `$layoutPath`.
+            $layout = ViewsService::themeLayoutPath ($template['extends'], 'public');
+            }
         }
 
         if ($layout === null)
@@ -125,6 +153,16 @@ final class DripService
      */
     private static function load (string $path): array
     {
+        // Memoised per request: a template's compiled form is stable for the
+        // lifetime of this request, so the stat + require below happen only
+        // the first time a path is loaded.
+        static $memo = [];
+
+        if (isset ($memo[$path]))
+        {
+            return $memo[$path];
+        }
+
         $cache = self::cachePath ($path);
 
         if (!is_file ($cache) || filemtime ($cache) < (int) filemtime ($path))
@@ -142,7 +180,7 @@ final class DripService
         /** @var array{render:callable, extends:?string} $template */
         $template = require $cache;
 
-        return $template;
+        return $memo[$path] = $template;
     }
 
     /**
@@ -205,7 +243,12 @@ final class DripService
             '/@extends\s*\(\s*[\'"]([^\'"]+)[\'"]\s*\)/',
             static function (array $m) use (&$extends): string
             {
-                $extends ??= $m[1];
+                if ($extends !== null)
+                {
+                        throw new \RuntimeException ('drip_extends', 500);
+                }
+
+                $extends = $m[1];
 
                 return '';
             },
@@ -244,6 +287,142 @@ final class DripService
     }
 
     /**
+     * Replace every `@include` with a compiled `renderInclude` call.
+     * --
+     * The view name is a quoted string. An optional second argument (a
+     * literal array, a variable, or any expression) is read as a balanced
+     * expression, so a `)` inside a quoted string value does not terminate
+     * it early.
+     *
+     * @since  0.0.1
+     * @param  string $source Template content, echoes already compiled.
+     * @return string Source with `@include` directives replaced.
+     */
+    private static function compileIncludes (string $source): string
+    {
+        $result = '';
+        $cursor = 0;
+        $len    = strlen ($source);
+
+        while (preg_match ('/@include\s*\(/s', $source, $m, PREG_OFFSET_CAPTURE, $cursor))
+        {
+            $at      = $m[0][1];
+            $openEnd = $at + strlen ($m[0][0]);
+            $result .= substr ($source, $cursor, $at - $cursor);
+
+            // Read the quoted view name.
+            $quote = $source[$openEnd] ?? null;
+
+            if ($quote !== '"' && $quote !== '\'')
+            {
+                // Not a valid include — leave untouched, resume after the `(`.
+                $result .= $m[0][0];
+                $cursor = $openEnd;
+
+                continue;
+            }
+
+            $nameEnd = strpos ($source, $quote, $openEnd + 1);
+
+            if ($nameEnd === false)
+            {
+                $result .= substr ($source, $at);
+                break;
+            }
+
+            $name = substr ($source, $openEnd + 1, $nameEnd - $openEnd - 1);
+            $pos  = $nameEnd + 1;
+
+            while ($pos < $len && ctype_space ($source[$pos]))
+            {
+                $pos++;
+            }
+
+            $extra = '[]';
+
+            if (($source[$pos] ?? '') === ',')
+            {
+                [$extra, $pos] = self::readExpression ($source, $pos + 1);
+            }
+
+            $result .= '<?php echo '.self::class.'::renderInclude ('
+                .var_export ($name, true).', '.$extra
+                .', get_defined_vars (), $__context, $__sections); ?>';
+
+            $cursor = $pos;
+        }
+
+        return $result.substr ($source, $cursor);
+    }
+
+    /**
+     * Read a balanced expression up to the matching top-level `)`.
+     * --
+     * Tracks parenthesis depth and quoted-string state so that `(` or `)`
+     * inside a string literal never changes the depth. Returns the
+     * expression text and the position just past the closing `)`.
+     *
+     * @since  0.0.1
+     * @param  string $source Full template source.
+     * @param  int    $pos    Position just after the `,`.
+     * @return array{0:string,1:int} Expression (trimmed) and end position.
+     */
+    private static function readExpression (string $source, int $pos): array
+    {
+        $len   = strlen ($source);
+        $depth = 0;
+        $str   = null;
+        $start = $pos;
+
+        while ($pos < $len)
+        {
+            $ch = $source[$pos];
+
+            if ($str !== null)
+            {
+                if ($ch === '\\')
+                {
+                    $pos += 2;
+                    continue;
+                }
+
+                if ($ch === $str)
+                {
+                    $str = null;
+                }
+            }
+            elseif ($ch === '"' || $ch === '\'')
+            {
+                $str = $ch;
+            }
+            elseif ($ch === '(' || $ch === '[')
+            {
+                $depth++;
+            }
+            elseif ($ch === ')')
+            {
+                if ($depth === 0)
+                {
+                    $expr = trim (substr ($source, $start, $pos - $start));
+                    $pos++;
+
+                    return [$expr, $pos];
+                }
+
+                $depth--;
+            }
+            elseif ($ch === ']')
+            {
+                $depth--;
+            }
+
+            $pos++;
+        }
+
+        return [trim (substr ($source, $start, $len - $start)), $len];
+    }
+
+    /**
      * Replace the directives a template can use with their PHP equivalents.
      *
      * @since  0.0.1
@@ -254,24 +433,25 @@ final class DripService
     {
         $arg = '\(((?:[^()]|\([^()]*\))*)\)';
 
-        // Callback directives first: their replacement needs the parsed name.
-        $source = (string) preg_replace_callback (
-            '/@include\s*\(\s*[\'"]([^\'"]+)[\'"]\s*(?:,\s*(\[.*?\]))?\s*\)/s',
-            static fn (array $m): string => '<?php echo '.self::class.'::renderInclude ('
-                .var_export ($m[1], true).', '.($m[2] ?? '[]').', get_defined_vars (), $__context, $__sections); ?>',
-            $source
-        );
+        // `@include` is compiled by a small scanner instead of a single regex:
+        // the second argument may be a literal array, a variable, or any
+        // expression, and a `)` inside a quoted string must not end the
+        // argument early. The name is a quoted string; everything after the
+        // first comma (if any) is read as a balanced expression.
+        $source = self::compileIncludes ($source);
 
-        // Inline assets: content stays verbatim between the markers.
+        // Inline assets: `@style`/`@script` always emit their wrapping tag.
+        // Any `<style>`/`<script>` markup the developer wrote inside the
+        // block is stripped so content cannot break out of the wrapper.
         $source = (string) preg_replace_callback (
             '/@style\b(.*?)@endstyle\b/s',
-            static fn (array $m): string => '<style>'.$m[1].'</style>',
+            static fn (array $m): string => '<style>'.self::stripTag ($m[1], 'style').'</style>',
             $source
         );
 
         $source = (string) preg_replace_callback (
             '/@script\b(.*?)@endscript\b/s',
-            static fn (array $m): string => '<script>'.$m[1].'</script>',
+            static fn (array $m): string => '<script>'.self::stripTag ($m[1], 'script').'</script>',
             $source
         );
 
@@ -297,10 +477,15 @@ final class DripService
             // Control flow (longest name first so `@elseif` beats `@else`).
             '/@elseif\s*'.$arg.'/'  => '<?php elseif ($1): ?>',
             '/@endif\b/'            => '<?php endif; ?>',
-            '/@if\s*'.$arg.'/'      => '<?php if ($1): ?>',
+            '/@if\s*'.$arg.'/'      => '<?php if (($1) ?? false): ?>',
             '/@else\b/'             => '<?php else: ?>',
             '/@endforeach\b/'       => '<?php endforeach; ?>',
-            '/@foreach\s*'.$arg.'/' => '<?php foreach ($1): ?>',
+            // `@foreach` may or may not have an `as` clause. The iterable may
+            // itself contain a call with parens (e.g. `range(1,7)`), so the
+            // argument is read with the same one-level-nested-paren pattern as
+            // the other directives. Wrap only the iterable in a default.
+            '/@foreach\s*\(\s*((?:[^()]|\([^()]*\))*?)\s+as\s+((?:[^()]|\([^()]*\))*?)\s*\)/' => '<?php foreach (($1) ?? [] as $2): ?>',
+            '/@foreach\s*\(\s*((?:[^()]|\([^()]*\))*?)\s*\)/' => '<?php foreach (($1) ?? []): ?>',
             '/@endfor\b/'           => '<?php endfor; ?>',
             '/@for\s*'.$arg.'/'     => '<?php for ($1): ?>',
 
@@ -325,6 +510,11 @@ final class DripService
 
     /**
      * Reject manual escaping inside `{{ }}` — the engine already escapes.
+     * --
+     * Only a bare call to `e()`, `htmlspecialchars()`, or `htmlentities()`
+     * at the top level of the expression is rejected. The same text inside a
+     * quoted string (e.g. `{{ "has e( in text" }}`) is not a call, so quoted
+     * strings are stripped before the check.
      *
      * @since  0.0.1
      * @param  string $expression Expression text between the braces.
@@ -333,10 +523,50 @@ final class DripService
      */
     private static function guard (string $expression, string $path): void
     {
-        if (preg_match ('/(?<![\w$>:\\\\])(htmlspecialchars|htmlentities|e)\s*\(/', $expression, $m))
+        // Strip quoted strings so `e(` inside a literal cannot trip the check.
+        $stripped = preg_replace ('/\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"/s', ' ', $expression);
+
+        // Reject only a *global* manual-escape call. A method call
+        // (`$o->e()`) or namespaced form (`System\…::e()`) is legitimate and
+        // must not be rejected — so we skip matches that are directly
+        // preceded by `->`, `::`, or any word character.
+        if (preg_match_all ('/\b(e|htmlspecialchars|htmlentities)\s*\(/', $stripped, $m, PREG_OFFSET_CAPTURE))
         {
-                    throw new \RuntimeException ('drip_escape', 500);
+            foreach ($m[0] as $hit)
+            {
+                $before = substr ($stripped, 0, $hit[1]);
+                $precededByMethodOrConst = preg_match ('/(?:->|::|[\\w\\\\])$/', $before);
+
+                if (!$precededByMethodOrConst)
+                {
+                        throw new \RuntimeException ('drip_escape', 500);
+                }
+            }
         }
+    }
+
+    /**
+     * Neutralise a block's content so it cannot break out of its wrapper.
+     * --
+     * The content may not contain the wrapper's own opening/closing tag, nor
+     * the other asset tag: those are removed, and any remaining `</tag>` is
+     * escaped. Leftover text (e.g. `alert(1)`) is harmless inside a
+     * `<style>` block because CSS ignores it.
+     *
+     * @since  0.0.2
+     * @param  string $content Raw block content.
+     * @param  string $tag     `style` or `script` — the wrapper being emitted.
+     * @return string Sanitised content.
+     */
+    private static function stripTag (string $content, string $tag): string
+    {
+        $other = $tag === 'style' ? 'script' : 'style';
+
+        // Drop both tags' markup, then escape any surviving closing tag.
+        $content = (string) preg_replace ('/\<\/?('.$tag.'|'.$other.')\b[^>]*\>/i', '', $content);
+        $content = str_ireplace ('</'.$tag.'>', '<\/'.$tag.'>', $content);
+
+        return $content;
     }
 
     /**

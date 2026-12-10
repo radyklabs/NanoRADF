@@ -1,0 +1,63 @@
+/* NanoRADF — reset & base element rules. Only normalize, no design decisions
+ * (those live in typography/layout/…). Keep the footprint small. */
+
+*,
+*::before,
+*::after
+{
+    box-sizing: border-box;
+}
+
+*
+{
+    margin: 0;
+}
+
+html
+{
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body
+{
+    min-height: 100vh;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    line-height: var(--leading-base, 1.5);
+    -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg
+{
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+button,
+input,
+select,
+textarea
+{
+    font: inherit;
+    color: inherit;
+}
+
+a
+{
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+a:hover
+{
+    text-decoration: underline;
+}
+
+:where([hidden])
+{
+    display: none;
+}

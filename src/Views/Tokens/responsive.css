@@ -1,0 +1,6 @@
+/* NanoRADF — breakpoints sm–2xl. Mobile-first: base = mobile, min-width grows. */
+@media (min-width: 40em)  { .sm\:flex { display: flex; } .sm\:block { display: block; } }
+@media (min-width: 48em)  { .md\:flex { display: flex; } .md\:grid { display: grid; } .md\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 64em)  { .lg\:flex { display: flex; } .lg\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); } .lg\:grid-cols-4 { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 80em)  { .xl\:grid-cols-4 { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 96em)  { .\32 xl\:container { max-width: 90rem; } }

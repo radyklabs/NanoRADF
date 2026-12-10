@@ -1,0 +1,5 @@
+{{-- Back-to-top. Needs: $label. JS in Wave E. --}}
+@php
+    $label = $label ?? 'Back to top';
+@endphp
+<button type="button" class="button button--ghost back-to-top" data-back-to-top aria-label="{{ $label }}" hidden>↑ {{ $label }}</button>

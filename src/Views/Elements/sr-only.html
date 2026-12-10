@@ -1,0 +1,6 @@
+{{-- Element: sr-only. Needs: $content, $as. --}}
+@php
+    $content = $content ?? '';
+    $as      = $as ?? 'span';
+@endphp
+<{{ $as }} class="sr-only">{{ $content }}</{{ $as }}>

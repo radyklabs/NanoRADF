@@ -1,0 +1,8 @@
+{{-- Collapsible. Needs: $title, $body, $open, $id. Behavior: Wave E collapsible.js. --}}
+@php
+    $title=$title??''; $body=$body??''; $open=$open??true; $id=$id??''; $pid=$id.'-body';
+@endphp
+<div class="collapsible" data-collapsible @if($id !== '')id="{{ $id }}" @endif>
+<button type="button" class="collapsible__trigger" data-collapsible-trigger aria-expanded="{{ $open?'true':'false' }}" aria-controls="{{ $pid }}" id="col-{{ $id }}">{{ $title }}</button>
+<div id="{{ $pid }}" class="collapsible__body" role="region" aria-labelledby="col-{{ $id }}" @if(!$open)hidden @endif>{{ $body }}</div>
+</div>

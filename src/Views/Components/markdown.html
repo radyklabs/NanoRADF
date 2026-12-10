@@ -1,0 +1,5 @@
+{{-- Markdown container. Needs: $html (pre-rendered, vetted). --}}
+@php
+    $html = $html ?? '';
+@endphp
+<article class="markdown">{{! $html !}}</article>

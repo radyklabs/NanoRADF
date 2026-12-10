@@ -1,0 +1,12 @@
+{{-- Calendar. Needs: $year, $month, $selected. Date-picker behavior is a ponytail: upgrade. --}}
+@php
+    $year=$year??date('Y'); $month=$month??(int)date('n'); $selected=$selected??'';
+@endphp
+<div class="calendar" data-calendar aria-label="{{ $year }} {{ $month }}">
+<div class="calendar__head"><span>{{ $month }}/{{ $year }}</span></div>
+<div class="calendar__grid">
+@foreach(range(1,7) as $d)
+<div class="calendar__day {{ $selected == $d ? 'calendar__day--selected' : '' }}" data-calendar-day="{{ $d }}">{{ $d }}</div>
+@endforeach
+</div>
+</div>

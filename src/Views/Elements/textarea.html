@@ -1,0 +1,14 @@
+{{-- Element: textarea. Needs: $name, $label, $value, $placeholder, $error, $hint, $rows. --}}
+@php
+    $name        = $name ?? '';
+    $label       = $label ?? '';
+    $value       = $value ?? '';
+    $placeholder = $placeholder ?? '';
+    $error       = $error ?? '';
+    $hint        = $hint ?? '';
+    $rows        = $rows ?? 4;
+@endphp
+@if($label !== '')<label for="ta-{{ $name }}">{{ $label }}</label>@endif
+<textarea id="ta-{{ $name }}" name="{{ $name }}" rows="{{ $rows }}" placeholder="{{ $placeholder }}">{{ $value }}</textarea>
+@if($hint !== '')<div class="hint">{{ $hint }}</div>@endif
+@if($error !== '')<div class="error" role="alert">{{ $error }}</div>@endif

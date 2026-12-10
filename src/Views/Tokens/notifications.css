@@ -1,0 +1,7 @@
+/* NanoRADF — toasts & inline alerts. */
+.alert { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); color: var(--color-text); font-size: var(--text-sm); }
+.alert--info    { background: var(--info-100);    color: var(--info-600);    border-color: color-mix(in srgb, var(--info-500) 30%, transparent); }
+.alert--success { background: var(--success-100); color: var(--success-700); border-color: color-mix(in srgb, var(--success-500) 30%, transparent); }
+.alert--warning { background: var(--warning-100); color: var(--warning-700); border-color: color-mix(in srgb, var(--warning-500) 30%, transparent); }
+.alert--danger  { background: var(--danger-100);  color: var(--danger-700);  border-color: color-mix(in srgb, var(--danger-500) 30%, transparent); }
+.toast { display: flex; gap: var(--space-3); align-items: flex-start; min-width: 16rem; max-width: 24rem; padding: var(--space-3); background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); }

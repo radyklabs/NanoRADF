@@ -1,0 +1,16 @@
+{{-- Kanban board. Needs: $columns (title/cards). Drag is a ponytail: upgrade. --}}
+@php
+    $columns=$columns??[];
+@endphp
+<div class="kanban" data-kanban data-ponytail="upgrade path: pointer-events drag & drop">
+@foreach($columns as $col)
+<div class="kanban__column">
+<div class="kanban__column-title">{{ $col['title'] ?? '' }}</div>
+<div class="kanban__cards">
+@foreach($col['cards'] ?? [] as $card)
+<div class="kanban__card" draggable="true">{{ $card['title'] ?? $card }}</div>
+@endforeach
+</div>
+</div>
+@endforeach
+</div>

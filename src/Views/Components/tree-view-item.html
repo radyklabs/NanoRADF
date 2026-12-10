@@ -1,0 +1,13 @@
+{{-- Tree item. Needs: $label, $children. --}}
+@php
+    $label=$label??''; $children=$children??[];
+@endphp
+<li role="treeitem"><span class="tree-view__label">{{ $label }}</span>
+@if(count($children))
+<ul class="tree-view__list" role="group">
+@foreach($children as $child)
+<li role="treeitem"><span class="tree-view__label">{{ $child['label'] ?? $child }}</span></li>
+@endforeach
+</ul>
+@endif
+</li>

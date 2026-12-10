@@ -1,0 +1,5 @@
+{{-- QR code. Needs: $data, $size. A real QR encoder is a ponytail: upgrade. --}}
+@php
+    $data = $data ?? ''; $size = $size ?? 160;
+@endphp
+<span class="qrcode" style="width:{{ $size }}px;height:{{ $size }}px" data-qrcode data-data="{{ $data }}" aria-label="QR code"></span>

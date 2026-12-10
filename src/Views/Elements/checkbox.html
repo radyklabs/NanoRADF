@@ -1,0 +1,13 @@
+{{-- Element: checkbox. Needs: $name, $label, $checked, $disabled, $required, $value. --}}
+@php
+    $name     = $name ?? '';
+    $label    = $label ?? '';
+    $checked  = $checked ?? false;
+    $disabled = $disabled ?? false;
+    $required = $required ?? false;
+    $value    = $value ?? '1';
+@endphp
+<span class="flex items-center gap-2">
+<input type="checkbox" id="cb-{{ $name }}" name="{{ $name }}" value="{{ $value }}" @if($checked)checked @endif@if($disabled)disabled @endif@if($required)required @endif>
+<label for="cb-{{ $name }}">{{ $label }}</label>
+</span>

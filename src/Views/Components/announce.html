@@ -1,0 +1,10 @@
+{{-- Announce bar. Needs: $message, $tone, $dismissible, $href. --}}
+@php
+    $message=$message??''; $tone=$tone??'info'; $dismissible=$dismissible??false; $href=$href??'';
+@endphp
+@if($message !== '')
+<div class="announce alert alert--{{ $tone }}" role="status">
+@if($href !== '')<a href="{{ $href }}">{{ $message }}</a>@else<span>{{ $message }}</span>@endif
+@if($dismissible)<button type="button" class="announce__close" data-announce-dismiss aria-label="Dismiss">&times;</button>@endif
+</div>
+@endif

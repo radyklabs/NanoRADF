@@ -1,0 +1,9 @@
+{{-- Empty (state). Needs: $title, $body, $actionLabel, $actionHref. --}}
+@php
+    $title=$title??'Nothing here'; $body=$body??''; $actionLabel=$actionLabel??''; $actionHref=$actionHref??'';
+@endphp
+<div class="empty-state">
+@if($title !== '')<div class="empty-state__title">{{ $title }}</div>@endif
+@if($body !== '')<div class="empty-state__body muted">{{ $body }}</div>@endif
+@if($actionLabel !== '')<div class="empty-state__action"><a class="button button--primary" href="{{ $actionHref }}">{{ $actionLabel }}</a></div>@endif
+</div>

@@ -1,0 +1,9 @@
+{{-- Signature pad. Needs a canvas lib → ponytail: scaffold. --}}
+@php
+    $name=$name??'signature';
+@endphp
+<div class="signature-pad" data-signature-pad data-ponytail="upgrade path: zero-dep canvas signature capture">
+<canvas class="signature-pad__canvas" aria-label="Signature"></canvas>
+<input type="hidden" name="{{ $name }}" data-signature-data>
+<button type="button" class="button button--ghost button--sm" data-signature-clear>Clear</button>
+</div>

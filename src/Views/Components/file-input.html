@@ -1,0 +1,9 @@
+{{-- File input. Needs: $name, $label, $multiple, $accept. --}}
+@php
+    $name=$name??'file'; $label=$label??'Choose file'; $multiple=$multiple??false; $accept=$accept??'';
+@endphp
+<div class="file-input" data-file-input>
+<label class="file-input__label" for="fi-{{ $name }}">{{ $label }}</label>
+<input type="file" id="fi-{{ $name }}" name="{{ $name }}" @if($multiple)multiple @endif@if($accept !== '')accept="{{ $accept }}" @endif>
+<div class="file-input__hint muted">Choose a file to upload.</div>
+</div>

@@ -1,0 +1,5 @@
+{{-- Ad slot. Needs: $slot, $width, $height, $label. --}}
+@php
+    $slot=$slot??'ad'; $width=$width??0; $height=$height??0; $label=$label??'Advertisement';
+@endphp
+<div class="ads ads--{{ $slot }}" data-ad-slot="{{ $slot }}" @if($width)style="max-width:{{ $width }}px" @endif aria-label="{{ $label }}"></div>

@@ -1,0 +1,12 @@
+{{-- Modal. Needs: $title, $body, $footer, $id. Behavior: Wave E modal.js. --}}
+@php
+    $title=$title??''; $body=$body??''; $footer=$footer??''; $id=$id??'modal';
+@endphp
+<div class="modal" data-modal id="{{ $id }}" hidden role="dialog" aria-modal="true" @if($title !== '')aria-labelledby="md-{{ $id }}" @endif>
+<div class="modal__backdrop" data-modal-close></div>
+<div class="modal__dialog">
+@if($title !== '')<div class="modal__header"><h2 id="md-{{ $id }}">{{ $title }}</h2><button type="button" class="modal__close" data-modal-close aria-label="Close">&times;</button></div>@endif
+<div class="modal__body">{{ $body }}</div>
+@if($footer !== '')<div class="modal__footer">{{! $footer !}}</div>@endif
+</div>
+</div>

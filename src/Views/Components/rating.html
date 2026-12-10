@@ -1,0 +1,9 @@
+{{-- Rating. Needs: $value, $max, $editable. --}}
+@php
+    $value=$value??0; $max=$max??5; $editable=$editable??false;
+@endphp
+<div class="rating" role="img" aria-label="{{ $value }} of {{ $max }}">
+@foreach(range(1, $max) as $i)
+<span class="rating__star rating__star--{{ $i <= $value ? 'on' : 'off' }}" @if($editable)data-rating-value="{{ $i }}" @endif aria-hidden="true">{{ $i <= $value ? '★' : '☆' }}</span>
+@endforeach
+</div>

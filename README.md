@@ -15,11 +15,11 @@ Minimal PHP framework with **two selectable modes**: a server-side rendered **fr
 
 ## Status
 
-**Phase 7 Complete.** Bootstrap, routing, view system (Drip), assets, security headers, sentinelized error handling, headless API mode, server-to-server HTTP client, AssetsService internal refactor, session/auth token storage, CSRF protection, auth guards, and security audit all functional. All test suites PASS (smoke, assets 24/24, view 14/14, route 15/15, layout, auth 18/18).
+**Phase 8 Complete.** Phase 8 delivered the design system: 128 files — 21 CSS tokens + 23 elements + 70 components + 3 patterns + 9 per-component scripts, plus the `System.<Role>.<name>` view resolver and a 96-fragment `components_check`. Bootstrap, routing, view system (Drip, hardened), assets, security, headless API, session/auth, CSRF, and the design system are all functional. All test suites PASS (smoke, assets 24/24, view 14/14, route 15/15, layout, auth 18/18, components_check 96 fragments).
 
-- **Completed Phases:** 0, 1, 2, 2b, 2c, 2d, 3 (Welcome module), 4 (Headless mode), 4b (AssetsService internal refactor)
-- **Pending Phases:** 6 (Polish/docs/theme-resolver), 7 (Audit/release)
-- **Deferred:** Blade-shaped composer (`Layouts` ← `Patterns` ← `Components`/`Elements`), registry `scope` key for per-surface filtering
+- **Completed Phases:** 0, 1, 2, 2b, 2c, 2d, 3 (Welcome module), 4 (Headless mode), 4b (AssetsService internal refactor), 6 (Errors/polish/docs), 7 (Audit/release), 8 (Design system)
+- **Pending Phases:** none — all planned phases complete.
+- **Deferred (ponytail):** `DatabaseThemeResolver` (interface + seam exist; implementation deferred per D21 — no DB theme source yet), Blade-shaped composer (`Layouts` ← `Patterns` ← `Components`/`Elements`), registry `scope` key for per-surface filtering, and 5 canvas/lib-heavy components (chart, map, kanban drag, rich-editor, signature-pad) marked `data-ponytail`.
 
 ## Requirements
 

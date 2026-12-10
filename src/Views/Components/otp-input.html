@@ -1,0 +1,9 @@
+{{-- OTP. Needs: $name, $length. --}}
+@php
+    $name=$name??'otp'; $length=$length??6;
+@endphp
+<div class="otp-input" data-otp data-otp-length="{{ $length }}" aria-label="{{ $length }}-digit code">
+@foreach(range(1, $length) as $i)
+<input class="otp-input__digit" name="{{ $name }}_{{ $i }}" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit {{ $i }}">
+@endforeach
+</div>

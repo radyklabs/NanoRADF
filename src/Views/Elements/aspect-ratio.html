@@ -1,0 +1,6 @@
+{{-- Element: aspect-ratio. Needs: $ratio, $as. --}}
+@php
+    $ratio = $ratio ?? '16-9';
+    $as    = $as ?? 'div';
+@endphp
+<{{ $as }} class="aspect-ratio aspect-ratio--{{ $ratio }}"></{{ $as }}>

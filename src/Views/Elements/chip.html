@@ -1,0 +1,9 @@
+{{-- Element: chip. Needs: $label, $tone, $dismissible, $href. --}}
+@php
+    $label       = $label ?? '';
+    $tone        = $tone ?? '';
+    $dismissible = $dismissible ?? false;
+    $href        = $href ?? '';
+@endphp
+@if($href !== '')<a class="chip chip--{{ $tone }}" href="{{ $href }}">{{ $label }}@if($dismissible)<button type="button" class="chip__close" aria-label="Remove">&times;</button>@endif</a>
+@else<span class="chip chip--{{ $tone }}">{{ $label }}@if($dismissible)<button type="button" class="chip__close" aria-label="Remove">&times;</button>@endif</span>@endif

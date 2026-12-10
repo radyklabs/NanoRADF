@@ -1,0 +1,11 @@
+{{-- Pagination. Needs: $page, $total. --}}
+@php
+    $page=$page??1; $total=$total??1;
+@endphp
+<nav class="pagination" aria-label="Pagination">
+@if($page > 1)<a class="pagination__item" href="?page={{ $page - 1 }}" rel="prev">Previous</a>@endif
+@foreach(range(1, $total) as $p)
+<a class="pagination__item {{ $p == $page ? 'pagination__item--current' : '' }}" href="?page={{ $p }}" @if($p == $page)aria-current="page" @endif>{{ $p }}</a>
+@endforeach
+@if($page < $total)<a class="pagination__item" href="?page={{ $page + 1 }}" rel="next">Next</a>@endif
+</nav>

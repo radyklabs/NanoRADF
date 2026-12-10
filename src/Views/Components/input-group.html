@@ -1,0 +1,10 @@
+{{-- Input group. Needs: $name, $label, $prefix, $suffix, $value. --}}
+@php
+    $name=$name??''; $label=$label??''; $prefix=$prefix??''; $suffix=$suffix??''; $value=$value??'';
+@endphp
+@if($label !== '')<label for="ig-{{ $name }}">{{ $label }}</label>@endif
+<div class="input-group">
+@if($prefix !== '')<span class="input-group__prefix" aria-hidden="true">{{ $prefix }}</span>@endif
+<input id="ig-{{ $name }}" name="{{ $name }}" value="{{ $value }}" class="input-group__input">
+@if($suffix !== '')<span class="input-group__suffix" aria-hidden="true">{{ $suffix }}</span>@endif
+</div>

@@ -1,0 +1,10 @@
+{{-- Video. Needs: $src, $poster, $label. --}}
+@php
+    $src=$src??''; $poster=$poster??''; $label=$label??'Video';
+@endphp
+@if($src !== '')
+<video class="video" controls preload="metadata" @if($poster !== '')poster="{{ $poster }}" @endif aria-label="{{ $label }}">
+<source src="{{ $src }}">
+Your browser does not support the video tag.
+</video>
+@endif

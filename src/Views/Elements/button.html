@@ -1,0 +1,21 @@
+{{-- Element: button. Needs: $label, $tone, $size, $disabled, $as, $href, $type, $loading. --}}
+@php
+    $label    = $label ?? 'Button';
+    $tone     = $tone ?? 'primary';
+    $size     = $size ?? '';
+    $disabled = $disabled ?? false;
+    $as       = $as ?? 'button';
+    $href     = $href ?? '';
+    $type     = $type ?? 'button';
+    $loading  = $loading ?? false;
+@endphp
+@if($as === 'a')
+<a class="button button--{{ $tone }} {{ $size !== '' ? 'button--'.$size : '' }}" href="{{ $href }}" {{ $disabled ? 'aria-disabled="true" tabindex="-1"' : '' }}>{{ $label }}</a>
+@else
+<button class="button button--{{ $tone }} {{ $size !== '' ? 'button--'.$size : '' }}" type="{{ $type }}" {{ $disabled ? 'disabled' : '' }}>
+@if($loading)
+<span class="spinner spinner--sm" aria-hidden="true"></span>
+@endif
+{{ $label }}
+</button>
+@endif

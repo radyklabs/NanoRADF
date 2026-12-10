@@ -1,0 +1,5 @@
+{{-- Copy button. Needs: $text, $label. JS in Wave E. --}}
+@php
+    $text=$text??''; $label=$label??'Copy';
+@endphp
+<button type="button" class="button button--ghost button--sm" data-copy-text="{{ $text }}" data-copy-label="{{ $label }}">{{ $label }}</button>

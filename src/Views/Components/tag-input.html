@@ -1,0 +1,10 @@
+{{-- Tag input. Needs: $name, $tags. Behavior is Wave E. --}}
+@php
+    $name=$name??'tags'; $tags=$tags??[];
+@endphp
+<div class="tag-input" data-tag-input>
+<input type="text" class="tag-input__input" data-tag-input-field aria-label="Add tag" autocomplete="off">
+@foreach($tags as $tag)
+<span class="chip"><span>{{ $tag }}</span><button type="button" class="chip__close" data-tag-remove aria-label="Remove {{ $tag }}">&times;</button></span>
+@endforeach
+</div>

@@ -1,0 +1,5 @@
+{{-- Grid. Needs: $cols, $gap. --}}
+@php
+    $cols = $cols ?? 4; $gap = $gap ?? 4;
+@endphp
+<div class="grid gap-{{ $gap }}" style="grid-template-columns:repeat({{ $cols }}, 1fr);"></div>

@@ -1,0 +1,9 @@
+{{-- Element: kbd. Needs: $keys (array or "a+b" string). --}}
+@php
+    $keys = $keys ?? '';
+    $parts = is_array ($keys) ? $keys : preg_split ('/+/', $keys);
+@endphp
+@foreach($parts as $i => $key)
+<kbd class="kbd">{{ $key }}</kbd>
+@if($i < count($parts) - 1)<span aria-hidden="true">+</span>@endif
+@endforeach

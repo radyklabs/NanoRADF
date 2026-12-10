@@ -1,0 +1,5 @@
+{{-- Flex. Needs: $direction, $wrap, $align, $justify, $gap. --}}
+@php
+    $direction=$direction??'row'; $wrap=$wrap??false; $align=$align??'center'; $justify=$justify??'start'; $gap=$gap??2;
+@endphp
+<div class="flex flex-{{ $direction }}{{ $wrap ? ' flex-wrap' : '' }} items-{{ $align }} justify-{{ $justify }} gap-{{ $gap }}"></div>

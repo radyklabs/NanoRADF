@@ -1,0 +1,8 @@
+{{-- File upload (dropzone). Needs: $name, $label. Drag behavior ponytail: JS. --}}
+@php
+    $name=$name??'files'; $label=$label??'Drop files or click to browse';
+@endphp
+<div class="file-upload" data-file-upload>
+<div class="file-upload__drop muted">{{ $label }}</div>
+<input type="file" class="sr-only" name="{{ $name }}" multiple>
+</div>

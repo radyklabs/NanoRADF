@@ -1,0 +1,8 @@
+{{-- Cookie consent. Needs: $title, $body, $accept, $decline. Behavior: Wave E. --}}
+@php
+    $title=$title??'We value your privacy'; $body=$body??''; $accept=$accept??'Accept'; $decline=$decline??'Decline';
+@endphp
+<div class="cookie-consent alert" data-cookie-consent role="dialog" aria-labelledby="cc-title">
+<div class="cookie-consent__content"><strong id="cc-title">{{ $title }}</strong><p class="muted">{{ $body }}</p></div>
+<div class="cookie-consent__actions"><button type="button" class="button button--secondary" data-cookie-decline>{{ $decline }}</button><button type="button" class="button button--primary" data-cookie-accept>{{ $accept }}</button></div>
+</div>

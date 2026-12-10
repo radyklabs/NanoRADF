@@ -405,6 +405,8 @@ final class AssetsService
         if (str_contains ($disk, 'Views/Tokens')) {return true;}
         if (str_contains ($disk, '{face_theme_active_name}')) {return $surface === 'face';}
         if (str_contains ($disk, '{bone_theme_active_name}')) {return $surface === 'bone';}
+        // JS assets live under Views/Scripts – serve only to face surface
+        if (str_contains ($disk, 'Views/Scripts')) {return $surface === 'face';}
         return false;
     }
 

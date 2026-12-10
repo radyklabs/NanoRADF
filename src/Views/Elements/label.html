@@ -1,0 +1,9 @@
+{{-- Element: label. Needs: $for, $label, $required, $hint. --}}
+@php
+    $for      = $for ?? '';
+    $label    = $label ?? '';
+    $required = $required ?? false;
+    $hint     = $hint ?? '';
+@endphp
+<label for="{{ $for }}">{{ $label }} @if($required)<span aria-hidden="true">*</span>@endif</label>
+@if($hint !== '')<span class="hint">{{ $hint }}</span>@endif

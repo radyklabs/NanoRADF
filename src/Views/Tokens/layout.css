@@ -1,0 +1,10 @@
+/* NanoRADF — flex, grid, display, position, sizing utilities. */
+.container { width: 100%; max-width: var(--content-max); margin-inline: auto; padding-inline: var(--space-4); }
+.flex { display: flex; } .inline-flex { display: inline-flex; } .grid { display: grid; } .hidden { display: none; } .block { display: block; }
+.flex-row { flex-direction: row; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
+.items-start { align-items: flex-start; } .items-center { align-items: center; } .items-end { align-items: flex-end; }
+.justify-start { justify-content: flex-start; } .justify-center { justify-content: center; } .justify-end { justify-content: flex-end; } .justify-between { justify-content: space-between; }
+.gap-1 { gap: var(--space-1);} .gap-2 { gap: var(--space-2);} .gap-3 { gap: var(--space-3);} .gap-4 { gap: var(--space-4);} .gap-5 { gap: var(--space-5);}
+.relative { position: relative; } .absolute { position: absolute; } .fixed { position: fixed; } .sticky { position: sticky; top: 0; }
+.inset-0 { inset: 0; }
+.h-full { height: 100%; } .w-full { width: 100%; } .min-h-screen { min-height: 100vh; }

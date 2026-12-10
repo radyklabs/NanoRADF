@@ -1,0 +1,27 @@
+/* NanoRADF — design-system entry. Imports the reconciled token set in cascade
+ * order via CSS layer(): reset → tokens → typography → components → motion →
+ * media. Use this single import; do not import the individual files directly. */
+@layer reset, tokens, typography, components, motion, media;
+
+@import 'base.css' layer(reset);
+@import 'tokens.css' layer(tokens);
+@import 'typography.css' layer(typography);
+@import 'layout.css' layer(components);
+@import 'spacing.css' layer(components);
+@import 'forms.css' layer(components);
+@import 'buttons.css' layer(components);
+@import 'cards.css' layer(components);
+@import 'tables.css' layer(components);
+@import 'badges.css' layer(components);
+@import 'navigation.css' layer(components);
+@import 'modals.css' layer(components);
+@import 'tooltips.css' layer(components);
+@import 'toggle.css' layer(components);
+@import 'notifications.css' layer(components);
+@import 'loading.css' layer(components);
+@import 'animations.css' layer(motion);
+@import 'utilities.css' layer(components);
+@import 'a11y.css' layer(components);
+@import 'responsive.css' layer(media);
+@import 'components.css' layer(components);
+@import 'elements.css' layer(components);

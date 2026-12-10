@@ -1,0 +1,12 @@
+/* NanoRADF — nav, breadcrumb, side-nav. */
+.nav { display: flex; align-items: center; gap: var(--space-4); }
+.nav__item { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 500; }
+.nav__item:hover { color: var(--color-text); }
+.nav__item--active { color: var(--color-primary); font-weight: 600; }
+.breadcrumb { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-sm); }
+.breadcrumb__item { color: var(--color-text-subtle); }
+.breadcrumb__item:not(:last-child)::after { content: '/'; margin-inline: var(--space-2); color: var(--color-border-strong); }
+.breadcrumb__item--current { color: var(--color-text); font-weight: 600; }
+.sidNav { display: flex; flex-direction: column; gap: var(--space-1); }
+.sidNav a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--color-text-muted); }
+.sidNav a:hover { background: var(--color-bg-subtle); color: var(--color-text); }

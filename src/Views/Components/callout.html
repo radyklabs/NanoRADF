@@ -1,0 +1,11 @@
+{{-- Callout. Needs: $title, $tone, $body, $icon. --}}
+@php
+    $title = $title ?? ''; $tone = $tone ?? 'info'; $body = $body ?? ''; $icon = $icon ?? '';
+@endphp
+<div class="callout callout--{{ $tone }}" role="note">
+@if($icon !== '')<span class="callout__icon" aria-hidden="true">{{! $icon !}}</span>@endif
+<div class="callout__content">
+@if($title !== '')<div class="callout__title">{{ $title }}</div>@endif
+@if($body !== '')<div class="callout__body">{{ $body }}</div>@endif
+</div>
+</div>

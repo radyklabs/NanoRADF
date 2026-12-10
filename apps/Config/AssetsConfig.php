@@ -28,8 +28,23 @@ if (!defined ('basepath'))
 
 return [
     // Face (public frontend) asset queues
-    'enqueue_styles'  => ['style'],
+    'enqueue_styles'  => ['style', 'design-system'],
     'enqueue_scripts' => [],
+
+    // Component scripts (Wave E) are registered so an app can enqueue only
+    // the ones it uses (progressive enhancement); they are not auto-enqueued.
+    'register_scripts' => [
+        ['id' => 'app', 'path' => '/js/app.js'],
+        ['id' => 'ui-dropdown',    'path' => '/system/js/dropdown.js'],
+        ['id' => 'ui-modal',       'path' => '/system/js/modal.js'],
+        ['id' => 'ui-tabs',        'path' => '/system/js/tabs.js'],
+        ['id' => 'ui-accordion',  'path' => '/system/js/accordion.js'],
+        ['id' => 'ui-collapsible','path' => '/system/js/collapsible.js'],
+        ['id' => 'ui-tooltip',     'path' => '/system/js/tooltip.js'],
+        ['id' => 'ui-drawer',     'path' => '/system/js/drawer.js'],
+        ['id' => 'ui-carousel',   'path' => '/system/js/carousel.js'],
+        ['id' => 'ui-toggle',      'path' => '/system/js/toggle.js'],
+    ],
 
     // Bone (backend) asset queues
     'bone_enqueue_styles'  => [],

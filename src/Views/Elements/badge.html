@@ -1,0 +1,8 @@
+{{-- Element: badge / tag. Needs: $text, $tone, $size, $dot. --}}
+@php
+    $text = $text ?? '';
+    $tone = $tone ?? '';
+    $size = $size ?? '';
+    $dot  = $dot ?? false;
+@endphp
+<span class="badge {{ $tone !== '' ? 'badge--'.$tone : '' }} {{ $size !== '' ? 'badge--'.$size : '' }} {{ $dot ? 'badge--dot' : '' }}">{{ $text }}</span>

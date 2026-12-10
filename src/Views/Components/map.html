@@ -1,0 +1,7 @@
+{{-- Map. A real map needs a tiles provider → ponytail: scaffold. --}}
+@php
+    $lat=$lat??0; $lng=$lng??0; $zoom=$zoom??10;
+@endphp
+<div class="map" data-map data-ponytail="upgrade path: zero-dep map tiles" data-latitude="{{ $lat }}" data-longitude="{{ $lng }}" data-zoom="{{ $zoom }}" role="img" aria-label="Map">
+<span class="map__label muted">{{ $lat }}, {{ $lng }}</span>
+</div>

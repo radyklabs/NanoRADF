@@ -1,0 +1,9 @@
+{{-- Color swatch. Needs: $hex, $label. --}}
+@php
+    $hex=$hex??''; $label=$label??'';
+@endphp
+@if($hex !== '')
+<button type="button" class="color-swatch" style="background:{{ $hex }}" data-color-copy="{{ $hex }}" aria-label="Copy {{ $hex }}">
+<span class="color-swatch__label muted">{{ $hex }} {{ $label }}</span>
+</button>
+@endif

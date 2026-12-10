@@ -1,0 +1,8 @@
+{{-- Offline indicator. Needs: $label. JS in Wave E. --}}
+@php
+    $label = $label ?? 'You are offline';
+@endphp
+<div class="offline-indicator alert alert--danger" data-offline role="status" hidden>
+<span class="offline-indicator__dot" aria-hidden="true"></span>
+<span>{{ $label }}</span>
+</div>

@@ -44,17 +44,22 @@ function e (mixed $value): string
 }
 
 /**
- * Build a `class` attribute from a list or a map.
+ * Build a `class` attribute from a list, a map, or a plain string.
  *
  * A plain list keeps every name; a map keeps only the names whose value is
- * truthy, which is how conditional classes are written.
+ * truthy; a string is split on whitespace.
  *
  * @since  0.0.1
- * @param  array<array-key, mixed> $classes Class list, or name => enabled map.
+ * @param  array|string $classes Class list, name => enabled map, or `a b c`.
  * @return string Ready `class="…"` attribute, or '' when nothing is active.
  */
-function classlist (array $classes): string
+function classlist (array|string $classes): string
 {
+    if (is_string ($classes))
+    {
+        $classes = preg_split ('/\s+/', trim ($classes)) ?: [];
+    }
+
     $names = [];
 
     foreach ($classes as $class => $enabled)

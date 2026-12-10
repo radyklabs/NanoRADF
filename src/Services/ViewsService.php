@@ -207,6 +207,29 @@ final class ViewsService
         $module = null;
         $rest   = $segments;
 
+        // `System.<Role>.<name>` resolves a framework view under
+        // src/Views/<Role>/<name>.html (Tokens, Elements, Components,
+        // Patterns, Scripts). This is the design-system fragment resolver.
+        if (count ($segments) >= 2 && $segments[0] === 'System' && defined ('viewsf'))
+        {
+            $role = $segments[1];
+            $rest = array_slice ($segments, 2);
+
+            if (!preg_match ('/^[A-Za-z0-9_-]+$/', $role))
+            {
+                            throw new \InvalidArgumentException ('view_segment', 500);
+            }
+
+            $path = interlace (viewsf, $role, ...$rest).'.html';
+
+            if (!is_file ($path))
+            {
+                            throw self::missing ($name, $path);
+            }
+
+            return $path;
+        }
+
         if (count ($segments) > 1 && preg_match ('/^[A-Z]/', $segments[0]))
         {
             $module = $segments[0];
@@ -244,6 +267,23 @@ final class ViewsService
     }
 
     /**
+     * Resolve a layout name to a file inside the active theme folder.
+     * --
+     * Public counterpart of `resolveThemeLayoutByName`, used by Drip's
+     * `@extends` fallback and by user code that references a theme layout by
+     * file name (without the `.html` extension).
+     *
+     * @since  0.0.2
+     * @param  string      $layout  Layout file name, no extension.
+     * @param  string      $surface `public` or `private`.
+     * @return string Absolute path to `<theme>/<layout>.html`.
+     */
+    public static function themeLayoutPath (string $layout, string $surface = 'public'): string
+    {
+        return self::resolveThemeLayoutByName ($layout, $surface);
+    }
+
+    /**
      * Build the error shown when a view file is missing.
      *
      * @since  0.0.1
@@ -253,6 +293,6 @@ final class ViewsService
      */
     private static function missing (string $name, string $path): \RuntimeException
     {
-            return new \RuntimeException ('view_missing', 500);
+            return new \RuntimeException ('view_missing: '.$path, 500);
     }
 }

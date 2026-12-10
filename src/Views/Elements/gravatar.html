@@ -1,0 +1,8 @@
+{{-- Element: gravatar. Needs: $email, $size. Derives the hash-free src. --}}
+@php
+    $email = $email ?? '';
+    $size  = $size ?? 40;
+@endphp
+@if($email !== '')
+<img class="avatar avatar--circle" src="https://www.gravatar.com/avatar/<?= e (md5 (strtolower (trim ($email)))) ?>?s={{ $size }}&d=mp" alt="Gravatar for {{ $email }}" width="{{ $size }}" height="{{ $size }}">
+@endif

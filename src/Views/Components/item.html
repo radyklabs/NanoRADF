@@ -1,0 +1,12 @@
+{{-- List item. Needs: $label, $meta, $href, $icon. --}}
+@php
+    $label=$label??''; $meta=$meta??''; $href=$href??''; $icon=$icon??'';
+@endphp
+@php
+    $Tag = $href !== '' ? 'a' : 'div';
+@endphp
+<{{ $Tag }} class="item" @if($href !== '')href="{{ $href }}" @endif>
+@if($icon !== '')<span class="item__icon" aria-hidden="true">{{! $icon !}}</span>@endif
+<span class="item__label">{{ $label }}</span>
+@if($meta !== '')<span class="item__meta muted">{{ $meta }}</span>@endif
+</{{ $Tag }}>

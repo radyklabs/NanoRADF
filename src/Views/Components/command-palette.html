@@ -1,0 +1,12 @@
+{{-- Command palette. Needs: $commands (label/hint). Behavior: Wave E. --}}
+@php
+    $commands=$commands??[]; $id=$id??'cmd';
+@endphp
+<div class="command-palette" data-command-palette id="{{ $id }}" hidden role="dialog" aria-label="Command palette">
+<input type="search" class="command-palette__input" data-cmd-input placeholder="Type a command…" aria-label="Search commands">
+<ul class="command-palette__list" role="listbox">
+@foreach($commands as $cmd)
+<li role="option" data-cmd="{{ $cmd['label'] ?? '' }}"><span>{{ $cmd['label'] ?? '' }}</span>@if(!empty($cmd['hint']))<span class="muted">{{ $cmd['hint'] }}</span>@endif</li>
+@endforeach
+</ul>
+</div>

@@ -6,32 +6,52 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ## [Unreleased]
 
 ### Added
-- **Documentation Restructuring (2026-12-10):**
-  - `CLAUDE.md`: Updated as single AI agent entry point with quick start, critical rules, layer-specific standards, common tasks, emergency procedures, key decisions log.
-  - `docs/standards/CORE_DEVELOPMENT_STANDARDS.md`: Authoritative framework core (src/) development standards — PHP standards, architecture, bootstrap, view system, assets, session/auth, routing, testing, git, documentation sync, pre-action checklist, decisions log.
-  - `docs/standards/APP_DEVELOPMENT_STANDARDS.md`: Authoritative application/module (apps/, modules/) development standards — app structure, controllers, routing, views, services, models, modules, config, security, testing, patterns, do's/don'ts.
-  - `docs/architecture/ARCHITECTURE_OVERVIEW.md`: High-level architecture — request lifecycle, three-surface architecture, two-root autoload, module system, view system, asset system, session/auth, config, runtime modes, error handling, security architecture, headless communication, bootstrap dotfiles, data flow.
-  - `docs/development/WORKFLOW_PROTOCOL.md`: Development workflow protocol — task execution, phase-based development, code change workflow, git/commit workflow, testing protocol, bootstrap edit protocol, security review, documentation standards, emergency procedures, quality gates, key commands.
-  - `docs/reference/QUICK_REFERENCE.md`: Quick lookup tables — namespace mapping, controller selection, response shapes, view naming, Drip syntax, config access, session/auth, controller snippets, route format, module manifest, security headers, test commands, git conventions, emergency stops, key file locations.
-  - `docs/guides/DOCS_STRUCTURE_GUIDE.md`: Documentation structure guide — folder structure, document categories, relationships, sync rules, naming conventions, creating new documents, deprecation policy, AI agent usage, maintenance checklist.
-  - `docs/guides/MODULE_CREATION_GUIDE.md`: Step-by-step module creation guide — prerequisites, quick start script, detailed steps, verification checklist, common pitfalls, access modes, dependencies, testing.
-  - `docs/guides/HEADLESS_MODE_GUIDE.md`: Headless mode development guide — mode selection, backend development, frontend development, full package, configuration, testing, deployment, common patterns, migration, troubleshooting.
-  - Restructured `/docs` folder into standardized hierarchy: `standards/`, `architecture/`, `development/`, `guides/`, `reference/` with clear separation of concerns.
+- **Phase 8 — Design system (128 files):**
+  - `src/Views/Tokens/` (21 + 1): design-system CSS — `tokens.css` (primitives/semantic/component vars + dark override), `base.css`, `typography`, `layout`, `spacing`, `forms`, `buttons`, `cards`, `tables`, `badges`, `navigation`, `modals`, `tooltips`, `toggle`, `notifications`, `loading`, `animations`, `utilities`, `a11y`, `responsive`, `components`, `elements` (element/component class coverage), and `design-system.css` (entry, `@layer` cascade). `system.css` re-targeted as the enqueued entry. 7 superseded legacy partials (color/space/elevation/nav/media/motion/form) removed to end duplicate rule ownership.
+  - `src/Views/Elements/` (23): aspect-ratio, avatar, badge, button, checkbox, chip, gravatar, icon, image, input, kbd, label, progress, radio, search-box, select, skeleton, skip-link, spinner, sr-only, textarea, theme-toggle, truncate.
+  - `src/Views/Components/` (70): all PLAN-listed components — ~45 SSR-pure (full markup + variants + ARIA), ~25 overlay/behavior (markup + `data-*` hooks + ARIA), 5 ponytail scaffold (chart, map, kanban, rich-editor, signature-pad) with `data-ponytail` markers.
+  - `src/Views/Patterns/` (3): header, footer, sidebar. `src/Views/Layouts/login.html` populated. (All 5 prior 0-byte dummies filled.)
+  - `src/Views/Scripts/` (9, per-component, vanilla, zero-dep): dropdown, modal, tabs, accordion, collapsible, tooltip, drawer, carousel, toggle. `dropdown.js` (was 0-byte) now has real behaviour. Registered in `apps/Config/AssetsConfig.php` as `ui-*` (enqueued on demand, not auto-loaded).
+  - `src/Services/ViewsService.php`: `System.<Role>.<name>` resolver in `path()` → `src/Views/<Role>/<name>.html` (the design-system fragment resolver).
+  - `tests/components_check.php`: renders all 96 fragments (empty + sample data); asserts no `&quot;` in attributes, no duplicate static ids, every class resolves to `Tokens/` CSS, every scripted-overlay root `data-*` hook has a script, and the CSS enqueue chain produces a `<link>`.
+- `docs/DESIGN-SYSTEM.md` (new): design-system research — 10 highest-starred repos, validation of the curated 124-file requirement list, per-file needs matrix, and a 25-error prevention guide. Corrected from full disk data: 59/93 files carry `Inspired by`, 34 do not; total 124 files.
+- `docs/PLAN.md`: Phase 8 section with the complete 121-file creation list (21 CSS in `Tokens/`, 23 elements, 70 components, 3 patterns, 2 scripts, 1 service edit, 1 test), folder rule, naming rule, and verification gate.
 
-### Added
-- **Phase 5b — PIN Login for Owner & Cashier:**
-  - `apps/Config/AuthConfig.php`: PIN hashes (owner=1234, cashier=5678), rate limit config (5 attempts / 15 min), session keys.
-  - `apps/Services/PinAuthService.php`: `verify()`, `checkRateLimit()`, `recordAttempt()`, `clearAttempts()`, `getIntendedUrl()`, `setIntendedUrl()`, `clearIntendedUrl()` — local PIN hash compare (SHA-256, constant-time), session-based rate limiting.
-  - `apps/Views/layouts/login.html`: Shared login form (Blade-shaped) — PIN input with `type=password`, `inputmode=numeric`, `pattern="[0-9]{4,6}"`, `maxlength=6`, `autocomplete=one-time-code`, CSRF hidden field, error display, design token styling.
-  - `apps/Controllers/OwnerController.php`: `login()` action (GET shows form, POST verifies PIN), `authorize()` override bypass for `login` action, `$action` property.
-  - `apps/Controllers/CashierController.php`: `login()` action, `authorize()` override bypass for `login` action, `$action` property.
-  - `apps/Config/RoutesConfig.php`: `GET/POST /login` added to `/owner` and `/cashier` prefix groups.
-  - `tests/pin_login_check.php`: 15 checks — form render, valid/invalid PIN, format validation, rate limit, CSRF gate, redirect flow, session regeneration, cross-role reuse.
-  - `src/Kernel/Session.php`: Added `id()` method (for session regeneration test).
+### Removed
+- `src/Views/Errors/General.html`: unused error page deleted (error views are `404`, `500`, `env`, `base`).
+
+### Fixed
+- `src/Services/DripService.php`: `@foreach` now reads its argument with the one-level-nested-paren pattern (like the other directives), so an iterable containing a call with parens — e.g. `@foreach(range(1,7) as $d)` — compiles instead of leaving a dangling `endforeach` parse error.
+- `tests/assets_check.php`: 3 assertions updated to the post-Phase-8 contract (face queue = `style.css` + `system/css/system.css`; two `<link>`; the design-system link present).
+- `src/Services/DripService.php` (Drip hardening, round 2):
+  - `guard()` now allows method calls (`$obj->e()`, `$obj->htmlspecialchars()`) while still rejecting bare global `e()` / `htmlspecialchars()` / `htmlentities()` inside `{{ }}` (N1 false-positive fix).
+  - `@if` and `@foreach` are null-coalesced so undefined variables default to `false` / `[]` instead of emitting PHP warnings (N4 Phase-8 blocker).
+  - `load()` memoises the compiled template per request, so `filemtime` and `require` happen only once per path (N6/N7 performance).
+  - `@extends` theme-layout fallback is explicitly documented as public surface; private surfaces require an explicit layout path (N3/N5).
+- `docs/RULES.md`: Drip section updated with the above behaviour, including the method-call guard rule, `@if`/`@foreach` null-coalescing, per-request memo, and public-surface fallback note.
 
 ### Changed
-- `src/Kernel/Router.php`: Added `$controller->action = $action;` before `authorize()` gate (enables login bypass in app controllers).
-- `src/Helper/UtilitiesHelper.php`: Added `csrf_token()` helper for view embedding.
+- Phase 8 batch 1 (`574e7f6`) — design-system file naming and error/asset wiring:
+  - `src/Views/Elements/Badge.html` → `badge.html`, `src/Views/Layouts/Login.html` → `login.html`, `src/Views/Patterns/Header.html` → `header.html`, `src/Views/Scripts/Dropdown.js` → `dropdown.js`, `src/Views/Tokens/System.css` → `system.css` — lowercase filenames across the design-system taxonomy (the framework's `System.<Role>.<name>` resolver and template names are lowercase).
+  - `src/Views/Errors/base.html`: stylesheet now points at the whitelisted `/exception/error.css` route instead of the unmasked theme path; `{{!$message}}` corrected to the raw-echo form `{{!$message!}}`.
+  - `.errors`: debug-environment error code is `env` (was `ErrorEnv`), matching `src/Views/Errors/env.html`.
+  - `apps/Config/AssetsConfig.php`: `app` script registered (`/js/app.js`) so a surface can enqueue the app entry.
+  - `src/Services/AssetsService.php`: JS assets under `Views/Scripts` are served only to the `face` surface.
+  - `docs/PLAN.md`: P3 added — 5 `data-ponytail` component scaffolds (chart, map, kanban, rich-editor, signature-pad) recorded as deferred future features.
+- `CLAUDE.md`: PHP version/path replaced with `8.3.x` and a pointer to `.envrc` for the actual path (LocalWP auto-generates it; the hardcoded `8.3.36+0` was stale).
+- `.claude/learnings.json`: corrected `lesson-062` to the owner fact (`Styles/` = CSS outside design system; all design-system CSS in `Tokens/`), added `lesson-063` (correct numbers from full data only), chronological timestamps.
+- `src/Services/DripService.php`: Drip template-engine hardening —
+  - `@include` second argument now parsed by a balanced-paren scanner (`compileIncludes`/`readExpression`), so a variable, any expression, or a `)` inside a quoted string no longer breaks compilation (was: only a literal array, and a `)` in a string value broke the regex).
+  - `guard()` strips quoted strings before the manual-escape check, so `{{ "has e( text" }}` no longer throws `drip_escape`; a real `e()`/`htmlspecialchars()` call is still rejected (fixes a false-positive).
+  - `@extends` falls back to the active theme layout when the name is not an app/module/system view (`ViewsService::themeLayoutPath`), so `@extends('index')` works.
+  - `@extends` twice now throws `drip_extends` instead of silently keeping the first.
+  - `renderFile` no longer loads the child template twice (was: `render` then `load` again).
+  - `@style`/`@script` always emit the wrapping tag and sanitise the block: the wrapper's own and the other asset tag are stripped from the content, and any surviving `</tag>` is escaped, so content cannot break out.
+  - `@class` documented to accept a list, a map, or a plain string (the string form is handled by `classlist`).
+  - `@enqueueStyles`/`@enqueueScripts` kept and documented as the manual-render counterpart of the auto-injected `{{!$head!}}`/`{{!$foot!}}` variables.
+- `src/Services/ViewsService.php`: added public `themeLayoutPath()` (used by the `@extends` fallback); `missing()` error now carries the looked-up path for debuggability.
+- `src/Helper/UtilitiesHelper.php`: `classlist()` accepts `array|string` (a string is split on whitespace) so `@class("a b")` works.
+- `docs/RULES.md`: Drip section updated — `@include` argument rules, `@extends` theme fallback, `@section` layout-only behaviour, `@style`/`@script` sanitisation, `@class` string form, `@enqueue*` vs `$head`/`$foot`.
 
 ## [0.0.1] - 2026-11-27
 
@@ -39,7 +59,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - **Phase 7 — Security audit & hardening:**
   - `src/Services/AssetsService.php`: `realpath` root-containment guard — reject paths resolving outside `basepath` (finding #3)
   - `src/Kernel/Router.php`: CSRF gate in `run()` — state-changing methods require valid `CSRFService::validateRequest()` token → 419 on failure (finding #4)
-  - `.supports` `error_css()`: filename whitelist (`core.css`, `style.css`); unknown → 404 (finding #5)
+  - `.supports` `error_stylesheet_handler()`: filename whitelist (`core.css`, `style.css`); unknown → 404 (finding #5)
   - `src/Kernel/Session.php`: `session.cookie_secure` default flipped to `true` (finding #6)
   - `public/.htaccess`: documented Apache-only `HTTP_AUTHORIZATION` requirement (finding #7)
 - **Phase 6 (partial) — error page conditional body:**

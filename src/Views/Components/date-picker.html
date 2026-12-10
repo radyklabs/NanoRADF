@@ -1,0 +1,5 @@
+{{-- Date picker. Needs: $name, $value. Full picker is a ponytail: upgrade. --}}
+@php
+    $name=$name??'date'; $value=$value??'';
+@endphp
+<input type="date" class="input" name="{{ $name }}" value="{{ $value }}" data-date-picker>

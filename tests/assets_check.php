@@ -46,13 +46,13 @@ function check (string $label, callable $test): void
 echo "Config & enqueue\n";
 
 check ('config exposes every enqueue list', static fn (): bool => array_key_exists ('enqueue_styles', AssetsService::config ()) && array_key_exists ('bone_enqueue_scripts', AssetsService::config ()));
-check ('face styles queue style.css', static fn (): bool => AssetsService::styles ('face') === ['css/style.css']);
+check ('face styles queue style.css + design-system.css', static fn (): bool => AssetsService::styles ('face') === ['css/style.css', 'system/css/system.css']);
 check ('face scripts queue empty', static fn (): bool => AssetsService::scripts ('face') === []);
 check ('bone styles queue empty', static fn (): bool => AssetsService::styles ('bone') === []);
 check ('runtime enqueue is deduped', function (): bool
 {
     AssetsService::enqueueStyle ('css/style.css');
-    return AssetsService::styles ('face') === ['css/style.css'];
+    return AssetsService::styles ('face') === ['css/style.css', 'system/css/system.css'];
 });
 
 echo "\nActive themes\n";
@@ -62,8 +62,9 @@ check ('default bone theme is "admin"', static fn (): bool => AssetsService::the
 
 echo "\nRendering\n";
 
-check ('face styles link the masked css', static fn (): bool => substr_count (AssetsService::renderFaceStyles (), '<link') === 1
-    && str_contains (AssetsService::renderFaceStyles (), '/css/style.css'));
+check ('face styles link the masked css', static fn (): bool => substr_count (AssetsService::renderFaceStyles (), '<link') === 2
+    && str_contains (AssetsService::renderFaceStyles (), '/css/style.css')
+    && str_contains (AssetsService::renderFaceStyles (), '/system/css/system.css'));
 check ('face scripts render empty', static fn (): bool => AssetsService::renderFaceScripts () === '');
 check ('bone styles render empty', static fn (): bool => AssetsService::renderBoneStyles () === '');
 check ('bone scripts render empty', static fn (): bool => AssetsService::renderBoneScripts () === '');

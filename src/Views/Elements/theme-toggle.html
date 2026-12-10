@@ -1,0 +1,9 @@
+{{-- Element: theme-toggle. $id caller-supplied. Needs: $size, $label. --}}
+@php
+    $id    = $id ?? '';
+    $size  = $size ?? 'md';
+    $label = $label ?? 'Toggle theme';
+@endphp
+<button type="button" class="button button--ghost theme-toggle theme-toggle--{{ $size }}" data-theme-toggle @if($id !== '')id="{{ $id }}" @endif aria-label="{{ $label }}">
+<span class="sr-only">{{ $label }}</span>
+</button>

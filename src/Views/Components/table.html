@@ -1,0 +1,16 @@
+{{-- Table. Needs: $head (cols), $rows, $variant. --}}
+@php
+    $head=$head??[]; $rows=$rows??[]; $variant=$variant??'';
+@endphp
+<div class="table-wrap">
+<table class="table {{ $variant !== '' ? 'table--'.$variant : '' }}">
+@if(count($head))
+<thead><tr>@foreach($head as $h)<th scope="col">{{ $h['label'] ?? $h }}</th>@endforeach</tr></thead>
+@endif
+<tbody>
+@foreach($rows as $row)
+<tr>@foreach($row as $cell)<td>{{ $cell }}</td>@endforeach</tr>
+@endforeach
+</tbody>
+</table>
+</div>

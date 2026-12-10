@@ -23,6 +23,7 @@ use System\Services\AuthService as CoreAuthService;
 use System\Services\CSRFService;
 use System\Kernel\Router;
 use App\Services\AuthService as AppAuthService;
+use App\Services\AuthService as PinAuthService;
 
 $pass = 0;
 $fail = 0;
@@ -58,9 +59,9 @@ function resetSession (): void
     {
         Session::start ();
     }
-    AuthService::clear ();
-    PinAuthService::clearAttempts ();
-    PinAuthService::clearIntendedUrl ();
+    CoreAuthService::clear ();
+    AppAuthService::clearAttempts ();
+    AppAuthService::clearIntendedUrl ();
     // Clear POST/GET state so stale CSRF tokens don't leak
     $_POST = [];
     $_SERVER['REQUEST_METHOD'] = 'GET';
@@ -84,11 +85,11 @@ $_SERVER['REQUEST_METHOD'] = 'POST';
 $response = Router::dispatch ('POST', '/auth/login', false);
 check ('POST /auth/login with valid PIN returns 302', static fn (): bool => $response['status'] === 302);
 check ('POST /auth/login redirects to /owner', static fn (): bool => ($response['headers'][0] ?? '') === 'Location: /owner');
-check ('AuthService::isAuthenticated() true after valid login', static fn (): bool => AuthService::isAuthenticated ());
+check ('AuthService::isAuthenticated() true after valid login', static fn (): bool => CoreAuthService::isAuthenticated ());
 
 echo "\n3. Authenticated access to /owner\n";
 resetSession ();
-AuthService::setTokens ('access-test', 'refresh-test', 3600, ['id' => 1, 'role' => 'owner']);
+CoreAuthService::setTokens ('access-test', 'refresh-test', 3600, ['id' => 1, 'role' => 'owner']);
 $status3 = Router::dispatch ('GET', '/owner', false)['status'];
 check ('GET /owner while authenticated returns 200', static fn (): bool => $status3 === 200);
 check ('GET /owner while authenticated NOT 403', static fn (): bool => $status3 !== 403);
@@ -100,7 +101,7 @@ $_SERVER['REQUEST_METHOD'] = 'POST';
 $response = Router::dispatch ('POST', '/auth/login', false);
 check ('POST /auth/login with wrong PIN returns 200', static fn (): bool => $response['status'] === 200);
 check ('POST /auth/login with wrong PIN shows error', static fn (): bool => str_contains ($response['body'], 'PIN tidak valid'));
-check ('AuthService::isAuthenticated() false after wrong PIN', static fn (): bool => !AuthService::isAuthenticated ());
+check ('AuthService::isAuthenticated() false after wrong PIN', static fn (): bool => !CoreAuthService::isAuthenticated ());
 
 echo "\n5. PIN format validation\n";
 resetSession ();
@@ -153,7 +154,7 @@ $_POST = ['pin' => '1234', '_csrf' => $csrf];
 $_SERVER['REQUEST_METHOD'] = 'POST';
 $response = Router::dispatch ('POST', '/auth/login', false);
 check ('Attempts older than 15 min are pruned', static fn (): bool => $response['status'] === 302);
-check ('Valid PIN works after window expiry', static fn (): bool => AuthService::isAuthenticated ());
+check ('Valid PIN works after window expiry', static fn (): bool => CoreAuthService::isAuthenticated ());
 
 echo "\n8. CSRF gate on login form\n";
 resetSession ();
@@ -182,15 +183,15 @@ $_SERVER['REQUEST_METHOD'] = 'POST';
 $response = Router::dispatch ('POST', '/auth/login', false);
 check ('POST /auth/login with valid cashier PIN returns 302', static fn (): bool => $response['status'] === 302);
 check ('POST /auth/login redirects to /cashier', static fn (): bool => ($response['headers'][0] ?? '') === 'Location: /cashier');
-check ('AuthService::isAuthenticated() true after cashier login', static fn (): bool => AuthService::isAuthenticated ());
+check ('AuthService::isAuthenticated() true after cashier login', static fn (): bool => CoreAuthService::isAuthenticated ());
 
 echo "\n10. Logout / session clear\n";
 resetSession ();
-AuthService::setTokens ('access-test', 'refresh-test', 3600, ['id' => 1]);
-check ('isAuthenticated true before clear', static fn (): bool => AuthService::isAuthenticated ());
+CoreAuthService::setTokens ('access-test', 'refresh-test', 3600, ['id' => 1]);
+check ('isAuthenticated true before clear', static fn (): bool => CoreAuthService::isAuthenticated ());
 $response = Router::dispatch ('GET', '/auth/logout', false);
 check ('GET /auth/logout returns 302', static fn (): bool => $response['status'] === 302);
-check ('AuthService::isAuthenticated() false after logout', static fn (): bool => !AuthService::isAuthenticated ());
+check ('AuthService::isAuthenticated() false after logout', static fn (): bool => !CoreAuthService::isAuthenticated ());
 
 echo "\n11. Successful login sets session auth\n";
 resetSession ();
@@ -200,7 +201,7 @@ $_SERVER['REQUEST_METHOD'] = 'POST';
 $_GET = []; // ensure no stale redirect_url from previous test
 $r11 = Router::dispatch ('POST', '/auth/login', false);
 check ('Login succeeded (302)', static fn (): bool => $r11['status'] === 302);
-check ('Authenticated after login', static fn (): bool => AuthService::isAuthenticated ());
+check ('Authenticated after login', static fn (): bool => CoreAuthService::isAuthenticated ());
 
 echo "\n12. PinAuthService unit logic\n";
 check ('PinAuthService::verify() returns true for correct PIN', static fn (): bool => PinAuthService::verify ('1234', 'owner'));

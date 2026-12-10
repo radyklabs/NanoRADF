@@ -50,6 +50,9 @@ final class Dispatcher
      */
     public static function handle (): void
     {
+        // Start session early so cookie is set before any output
+        \System\Kernel\Session::start ();
+
         $method = strtoupper ((string) gserver ('request.method', 'GET'));
         $path   = Router::normalise ((string) gserver ('request.uri', '/'));
 

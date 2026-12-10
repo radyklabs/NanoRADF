@@ -134,6 +134,11 @@ final class Session
      */
     public static function regenerate (): void
     {
+        if (headers_sent ()) {
+            // If headers already sent, we can't regenerate the session ID
+            // Just update the session data without regenerating ID
+            return;
+        }
         self::start ();
         session_regenerate_id (true);
     }

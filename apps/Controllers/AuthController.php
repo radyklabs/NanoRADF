@@ -107,19 +107,24 @@ class AuthController extends PublicController
     }
 
     /**
-     * Logout: clear tokens, regenerate session, redirect to home.
+     * Logout: clear tokens, regenerate session, redirect to intended URL or home.
+     *
+     * If an intended URL was stored (e.g. from login redirect), redirect there.
+     * Otherwise fall back to home ('/').
      *
      * @return array{status:int, body:string, headers:list<string>}
      */
     public function logout (): array
     {
+        $intended = AuthService::getIntendedUrl () ?? '/';
+
         CoreAuthService::clear ();
         AuthService::clearAttempts ();
         AuthService::clearIntendedUrl ();
         Session::regenerate ();
         CSRFService::regenerate ();
 
-        return $this->redirect ('/');
+        return $this->redirect ($intended);
     }
 
     /**

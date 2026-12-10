@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use System\Controllers\PrivateController;
+use System\Services\AuthService;
 
 class OwnerController extends PrivateController
 {
@@ -14,6 +15,16 @@ class OwnerController extends PrivateController
         return $this->view ('owner.index', [
             'title' => 'Owner Page',
         ]);
+    }
+
+    public function authorize (): bool
+    {
+        if (!parent::authorize ()) {return false;}
+
+        $user = AuthService::getUser ();
+        $role = $user['role'] ?? 'owner';
+
+        return $role === 'owner';
     }
 
     public function authorizeResponse (): ?array

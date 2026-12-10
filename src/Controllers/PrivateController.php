@@ -35,8 +35,8 @@ class PrivateController extends BaseController
      * --
      * Returning false lets the router emit the standard 403 response, so the
      * framework always signals denial even before a login module exists. An
-     * application that wants a redirect overrides this method in its own
-     * controller; the core never redirects or exits.
+     * application that wants a redirect or role-specific enforcement overrides
+     * this method in its own controller; the core only checks auth status.
      *
      * @since  0.0.1
      * @return bool
@@ -44,6 +44,5 @@ class PrivateController extends BaseController
     public function authorize (): bool
     {
         return AuthService::isAuthenticated ();
-        // return true; // TODO: implement login check
     }
 }

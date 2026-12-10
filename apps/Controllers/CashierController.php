@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use System\Controllers\PrivateController;
+use System\Services\AuthService;
 
 class CashierController extends PrivateController
 {
@@ -14,6 +15,16 @@ class CashierController extends PrivateController
         return $this->view ('cashier.index', [
             'title' => 'Cashier Page',
         ]);
+    }
+
+    public function authorize (): bool
+    {
+        if (!parent::authorize ()) {return false;}
+
+        $user = AuthService::getUser ();
+        $role = $user['role'] ?? 'owner';
+
+        return $role === 'cashier';
     }
 
     public function authorizeResponse (): ?array

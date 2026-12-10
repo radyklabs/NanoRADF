@@ -9,6 +9,7 @@
 
     <form method="POST" action="{{$action}}" class="login-form" novalidate>
       <input type="hidden" name="_csrf" value="{{csrf_token()}}">
+      <input type="hidden" name="redirect_url" value="{{$redirect_url ?? ''}}">
 
       <div class="form-group">
         <label for="pin" class="form-label">PIN Akses (4-6 digit)</label>

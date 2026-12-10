@@ -37,15 +37,17 @@ return [
     'GET /'                         => 'App\Controllers\CustomerController::index',
 
     '/owner' => [
-        'GET /'      => 'App\Controllers\OwnerController::index',
-        'GET /login' => 'App\Controllers\OwnerController::login',
-        'POST /login' => 'App\Controllers\OwnerController::login',
+        'GET /' => 'App\Controllers\OwnerController::index',
     ],
 
     '/cashier' => [
-        'GET /'      => 'App\Controllers\CashierController::index',
-        'GET /login' => 'App\Controllers\CashierController::login',
-        'POST /login' => 'App\Controllers\CashierController::login',
+        'GET /' => 'App\Controllers\CashierController::index',
+    ],
+
+    '/auth' => [
+        'GET /login'  => 'App\Controllers\AuthController::login',
+        'POST /login' => 'App\Controllers\AuthController::login',
+        'GET /logout' => 'App\Controllers\AuthController::logout',
     ],
     // 'GET /owner'                    => 'App\Controllers\OwnerController::index',
     // 'GET /cashier'                  => 'App\Controllers\CashierController::index',

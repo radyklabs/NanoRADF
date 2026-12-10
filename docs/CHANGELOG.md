@@ -17,6 +17,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - `docs/DESIGN-SYSTEM.md` (new): design-system research — 10 highest-starred repos, validation of the curated 124-file requirement list, per-file needs matrix, and a 25-error prevention guide. Corrected from full disk data: 59/93 files carry `Inspired by`, 34 do not; total 124 files.
 - `docs/PLAN.md`: Phase 8 section with the complete 121-file creation list (21 CSS in `Tokens/`, 23 elements, 70 components, 3 patterns, 2 scripts, 1 service edit, 1 test), folder rule, naming rule, and verification gate.
 
+### Removed
+- `src/Views/Errors/General.html`: unused error page deleted (error views are `404`, `500`, `env`, `base`).
+
 ### Fixed
 - `src/Services/DripService.php`: `@foreach` now reads its argument with the one-level-nested-paren pattern (like the other directives), so an iterable containing a call with parens — e.g. `@foreach(range(1,7) as $d)` — compiles instead of leaving a dangling `endforeach` parse error.
 - `tests/assets_check.php`: 3 assertions updated to the post-Phase-8 contract (face queue = `style.css` + `system/css/system.css`; two `<link>`; the design-system link present).
@@ -28,6 +31,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - `docs/RULES.md`: Drip section updated with the above behaviour, including the method-call guard rule, `@if`/`@foreach` null-coalescing, per-request memo, and public-surface fallback note.
 
 ### Changed
+- Phase 8 batch 1 (`574e7f6`) — design-system file naming and error/asset wiring:
+  - `src/Views/Elements/Badge.html` → `badge.html`, `src/Views/Layouts/Login.html` → `login.html`, `src/Views/Patterns/Header.html` → `header.html`, `src/Views/Scripts/Dropdown.js` → `dropdown.js`, `src/Views/Tokens/System.css` → `system.css` — lowercase filenames across the design-system taxonomy (the framework's `System.<Role>.<name>` resolver and template names are lowercase).
+  - `src/Views/Errors/base.html`: stylesheet now points at the whitelisted `/exception/error.css` route instead of the unmasked theme path; `{{!$message}}` corrected to the raw-echo form `{{!$message!}}`.
+  - `.errors`: debug-environment error code is `env` (was `ErrorEnv`), matching `src/Views/Errors/env.html`.
+  - `apps/Config/AssetsConfig.php`: `app` script registered (`/js/app.js`) so a surface can enqueue the app entry.
+  - `src/Services/AssetsService.php`: JS assets under `Views/Scripts` are served only to the `face` surface.
+  - `docs/PLAN.md`: P3 added — 5 `data-ponytail` component scaffolds (chart, map, kanban, rich-editor, signature-pad) recorded as deferred future features.
 - `CLAUDE.md`: PHP version/path replaced with `8.3.x` and a pointer to `.envrc` for the actual path (LocalWP auto-generates it; the hardcoded `8.3.36+0` was stale).
 - `.claude/learnings.json`: corrected `lesson-062` to the owner fact (`Styles/` = CSS outside design system; all design-system CSS in `Tokens/`), added `lesson-063` (correct numbers from full data only), chronological timestamps.
 - `src/Services/DripService.php`: Drip template-engine hardening —

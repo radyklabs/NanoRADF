@@ -4,9 +4,9 @@ namespace App\Controllers;
 
 use System\Controllers\PublicController;
 use System\Kernel\Session;
-use System\Services\AuthService;
 use System\Services\CSRFService;
-use App\Services\PinAuthService;
+use System\Services\AuthService as CoreAuthService;
+use App\Services\AuthService;
 
 class AuthController extends PublicController
 {
@@ -40,15 +40,15 @@ class AuthController extends PublicController
 
         if ($redirectUrl !== '' && $this->isValidRedirectUrl ($redirectUrl))
         {
-            PinAuthService::setIntendedUrl ($redirectUrl);
+            AuthService::setIntendedUrl ($redirectUrl);
         }
 
-        $intended = PinAuthService::getIntendedUrl () ?? '/';
+        $intended = AuthService::getIntendedUrl () ?? '/';
 
         if ($method === 'POST')
         {
             // Rate limit check FIRST — before any input processing
-            if (PinAuthService::checkRateLimit ())
+            if (AuthService::checkRateLimit ())
             {
                 $error = 'Terlalu banyak percobaan, coba lagi 15 menit';
             }
@@ -72,9 +72,9 @@ class AuthController extends PublicController
                 {
                     $role = $this->currentRole ();
 
-                    if (PinAuthService::verify ($pin, $role))
+                    if (AuthService::verify ($pin, $role))
                     {
-                        AuthService::setTokens (
+                        CoreAuthService::setTokens (
                             $role . '-access-' . bin2hex (random_bytes (16)),
                             $role . '-refresh-' . bin2hex (random_bytes (16)),
                             3600,
@@ -82,8 +82,8 @@ class AuthController extends PublicController
                         );
                         Session::regenerate ();
                         CSRFService::regenerate ();
-                        PinAuthService::clearAttempts ();
-                        PinAuthService::clearIntendedUrl ();
+                        AuthService::clearAttempts ();
+                        AuthService::clearIntendedUrl ();
 
                         return $this->redirect ($intended);
                     }
@@ -91,7 +91,7 @@ class AuthController extends PublicController
                     $error = 'PIN tidak valid';
                 }
 
-                PinAuthService::recordAttempt ();
+                AuthService::recordAttempt ();
             }
         }
 
@@ -113,9 +113,9 @@ class AuthController extends PublicController
      */
     public function logout (): array
     {
-        AuthService::clear ();
-        PinAuthService::clearAttempts ();
-        PinAuthService::clearIntendedUrl ();
+        CoreAuthService::clear ();
+        AuthService::clearAttempts ();
+        AuthService::clearIntendedUrl ();
         Session::regenerate ();
         CSRFService::regenerate ();
 
@@ -129,10 +129,10 @@ class AuthController extends PublicController
      */
     private function currentRole (): string
     {
-        $intended = PinAuthService::getIntendedUrl () ?? '/';
+        $intended = AuthService::getIntendedUrl () ?? '/';
         if (str_contains ($intended, '/cashier')) {return 'cashier';}
 
-        $user = AuthService::getUser ();
+        $user = CoreAuthService::getUser ();
         return $user['role'] ?? 'owner';
     }
 

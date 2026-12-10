@@ -19,10 +19,10 @@ require dirname (__DIR__).'/public/index.php';
 ob_start ();
 
 use System\Kernel\Session;
-use System\Services\AuthService;
+use System\Services\AuthService as CoreAuthService;
 use System\Services\CSRFService;
 use System\Kernel\Router;
-use App\Services\PinAuthService;
+use App\Services\AuthService as AppAuthService;
 
 $pass = 0;
 $fail = 0;

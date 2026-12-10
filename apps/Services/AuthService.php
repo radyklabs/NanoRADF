@@ -17,6 +17,7 @@ namespace App\Services;
 
 use System\Kernel\Session;
 use Throwable;
+use function System\interlace;
 
 if (!defined ('basepath'))
 {
@@ -24,33 +25,24 @@ if (!defined ('basepath'))
     catch (Throwable $e){$file = basename (__FILE__); exit("404 Forbidden {$file}");}
 }
 
-final class PinAuthService
+final class AuthService
 {
-    /** @var array|null Cached config, loaded lazily */
+    /** @var array|null Cached config */
     private static ?array $config = null;
-
-    /** @var string SHA-256 hash for owner PIN */
-    private const OWNER_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
-    /** @var string SHA-256 hash for cashier PIN */
-    private const CASHIER_HASH = 'f8638b979b2f4f793ddb6dbd197e0ee25a7a6ea32b0ae22f5e3c5d119d839e75';
 
     /**
      * Load config from apps/Config/AuthConfig.php once.
      *
      * @since  0.0.1
-     * @return void
+     * @return array
      */
-    private static function loadConfig (): void
+    private static function config (): array
     {
-        if (self::$config !== null) {return;}
+        if (self::$config !== null) {return self::$config;}
 
-        $confPath = basepath . 'apps/Config/AuthConfig.php';
-        if (is_readable ($confPath))
-        {
-            require $confPath;
-        }
-
-        self::$config = true;
+        $confPath = interlace (basepath, 'apps', 'Config', 'AuthConfig.php');
+        self::$config = is_readable ($confPath) ? require $confPath : [];
+        return self::$config;
     }
 
     /**
@@ -63,15 +55,10 @@ final class PinAuthService
      */
     public static function verify (string $pin, string $role): bool
     {
-        // Use hardcoded defaults if AuthConfig not loaded
-        $storedHash = match ($role) {
-            'owner'   => self::OWNER_HASH,
-            'cashier' => self::CASHIER_HASH,
-            default   => '',
-        };
+        $storedHash = self::config ()['pin'][$role] ?? '';
+        if ($storedHash === '') {return false;}
 
-        $inputHash = hash ('sha256', $pin);
-        return hash_equals ($storedHash, $inputHash);
+        return hash_equals ($storedHash, hash ('sha256', $pin));
     }
 
     /**
@@ -85,9 +72,10 @@ final class PinAuthService
      */
     public static function checkRateLimit (): bool
     {
-        $maxAttempts   = 5;
-        $windowSeconds = 900; // 15 minutes
-        $key           = 'login_attempts';
+        $config        = self::config ();
+        $maxAttempts   = (int) ($config['rate_limit']['max_attempts'] ?? 5);
+        $windowSeconds = (int) ($config['rate_limit']['window_seconds'] ?? 900);
+        $key           = $config['session_keys']['attempts'] ?? 'login_attempts';
 
         $attempts = Session::get ($key, []);
         if (!is_array ($attempts)) {$attempts = [];}
@@ -106,7 +94,8 @@ final class PinAuthService
      */
     public static function recordAttempt (): void
     {
-        $key = 'login_attempts';
+        $config = self::config ();
+        $key    = $config['session_keys']['attempts'] ?? 'login_attempts';
 
         $attempts = Session::get ($key, []);
         if (!is_array ($attempts)) {$attempts = [];}
@@ -123,7 +112,8 @@ final class PinAuthService
      */
     public static function clearAttempts (): void
     {
-        Session::forget ('login_attempts');
+        $config = self::config ();
+        Session::forget ($config['session_keys']['attempts'] ?? 'login_attempts');
     }
 
     /**
@@ -134,7 +124,9 @@ final class PinAuthService
      */
     public static function getIntendedUrl (): ?string
     {
-        $url = Session::get ('intended_url');
+        $config = self::config ();
+        $key    = $config['session_keys']['intended_url'] ?? 'intended_url';
+        $url    = Session::get ($key);
         return is_string ($url) && $url !== '' ? $url : null;
     }
 
@@ -147,7 +139,8 @@ final class PinAuthService
      */
     public static function setIntendedUrl (string $url): void
     {
-        Session::set ('intended_url', $url);
+        $config = self::config ();
+        Session::set ($config['session_keys']['intended_url'] ?? 'intended_url', $url);
     }
 
     /**
@@ -158,6 +151,7 @@ final class PinAuthService
      */
     public static function clearIntendedUrl (): void
     {
-        Session::forget ('intended_url');
+        $config = self::config ();
+        Session::forget ($config['session_keys']['intended_url'] ?? 'intended_url');
     }
 }

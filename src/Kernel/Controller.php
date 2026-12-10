@@ -31,6 +31,14 @@ class Controller implements SurfaceAwareInterface
     use SurfaceResolverTrait;
 
     /**
+     * Current action name (set by Router before dispatch).
+     *
+     * @since  0.0.2
+     * @var string
+     */
+    public string $action = '';
+
+    /**
      * Guard applied before an action: true when the request may continue.
      * Router calls it so private/api surfaces gate centrally; Phase 5
      * overrides the default on those controllers with session/token auth.
@@ -41,6 +49,21 @@ class Controller implements SurfaceAwareInterface
     public function authorize (): bool
     {
         return true;
+    }
+
+    /**
+     * Response to send when authorize() returns false.
+     *
+     * Default: null (Router falls back to 403). Controllers override to
+     * return a 302 redirect (e.g., to a login page) instead of a flat
+     * 403. The Router checks this before emitting its own denial response.
+     *
+     * @since  0.0.2
+     * @return array{status:int, body:string, headers:list<string>}|null
+     */
+    public function authorizeResponse (): ?array
+    {
+        return null;
     }
 
     /**

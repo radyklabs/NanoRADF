@@ -32,44 +32,45 @@ class CashierController extends PrivateController
 
         if ($method === 'POST')
         {
-            $pin = trim ((string) ($_POST['pin'] ?? ''));
-
-            // Format validation
-            if ($pin === '')
-            {
-                $error = 'PIN harus diisi';
-            }
-            elseif (!preg_match ('/^[0-9]{4,6}$/', $pin))
-            {
-                $error = 'Format PIN: 4-6 digit angka';
-            }
-
-            // Rate limit check
-            if ($error === null && PinAuthService::checkRateLimit ())
+            // Rate limit check FIRST — before any input processing
+            if (PinAuthService::checkRateLimit ())
             {
                 $error = 'Terlalu banyak percobaan, coba lagi 15 menit';
             }
 
-            // PIN verification
+            // Only process PIN if not rate limited
             if ($error === null)
             {
-                if (PinAuthService::verify ($pin, 'cashier'))
-                {
-                    // Login success
-                    AuthService::setTokens ('cashier-access-' . bin2hex (random_bytes (16)), 'cashier-refresh-' . bin2hex (random_bytes (16)), 3600, ['role' => 'cashier']);
-                    Session::regenerate ();
-                    CSRFService::regenerate ();
-                    PinAuthService::clearAttempts ();
-                    PinAuthService::clearIntendedUrl ();
+                $pin = trim ((string) ($_POST['pin'] ?? ''));
 
-                    return $this->redirect ($intended);
+                // Format validation
+                if ($pin === '')
+                {
+                    $error = 'PIN harus diisi';
+                }
+                elseif (!preg_match ('/^[0-9]{4,6}$/', $pin))
+                {
+                    $error = 'Format PIN: 4-6 digit angka';
                 }
 
-                $error = 'PIN tidak valid';
-                PinAuthService::recordAttempt ();
-            }
-            else
-            {
+                // PIN verification
+                if ($error === null)
+                {
+                    if (PinAuthService::verify ($pin, 'cashier'))
+                    {
+                        // Login success
+                        AuthService::setTokens ('cashier-access-' . bin2hex (random_bytes (16)), 'cashier-refresh-' . bin2hex (random_bytes (16)), 3600, ['role' => 'cashier']);
+                        Session::regenerate ();
+                        CSRFService::regenerate ();
+                        PinAuthService::clearAttempts ();
+                        PinAuthService::clearIntendedUrl ();
+
+                        return $this->redirect ($intended);
+                    }
+
+                    $error = 'PIN tidak valid';
+                }
+
                 PinAuthService::recordAttempt ();
             }
         }
@@ -101,6 +102,14 @@ class CashierController extends PrivateController
         }
 
         return parent::authorize ();
+    }
+
+    public function authorizeResponse (): ?array
+    {
+        // Redirect unauthenticated users to the login page.
+        // Router calls this only when authorize() returned false.
+        PinAuthService::setIntendedUrl ('/cashier');
+        return ['status' => 302, 'body' => '', 'headers' => ['Location: /cashier/login']];
     }
 
     /**

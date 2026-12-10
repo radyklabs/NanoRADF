@@ -522,6 +522,17 @@ final class Router
         // private/api controllers.
         if ($controller instanceof Controller && !$controller->authorize ())
         {
+                // App-supplied response (e.g., 302 to login) wins over the default.
+                $override = $controller->authorizeResponse ();
+                if ($override !== null)
+                {
+                    return [
+                        'status'  => (int) ($override['status'] ?? 302),
+                        'body'    => (string) ($override['body'] ?? ''),
+                        'headers' => $override['headers'] ?? [],
+                    ];
+                }
+
                 $isApi = $controller->getSurface () === 'api';
 
                 $body = $isApi

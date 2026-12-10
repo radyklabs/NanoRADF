@@ -45,10 +45,25 @@ function check (string $label, callable $test): void
 
 function resetSession (): void
 {
-    Session::start ();
-    $_SESSION = [];
-    // Clear auth state after reset
+    // Clean output buffer to avoid "headers already sent" on session ops
+    while (ob_get_level () > 1) {ob_end_clean ();}
+    if (ob_get_level () === 0) {ob_start ();}
+
+    // Wipe session state without destroying (avoids session_regenerate_id warning)
+    if (Session::isActive ())
+    {
+        $_SESSION = [];
+    }
+    else
+    {
+        Session::start ();
+    }
     AuthService::clear ();
+    PinAuthService::clearAttempts ();
+    PinAuthService::clearIntendedUrl ();
+    // Clear POST/GET state so stale CSRF tokens don't leak
+    $_POST = [];
+    $_SERVER['REQUEST_METHOD'] = 'GET';
 }
 
 echo "=== PIN Login Tests ===\n\n";
@@ -73,11 +88,10 @@ check ('AuthService::isAuthenticated() true after valid login', static fn (): bo
 
 echo "\n3. Authenticated access to /owner\n";
 resetSession ();
-Session::start ();
 AuthService::setTokens ('access-test', 'refresh-test', 3600, ['id' => 1, 'role' => 'owner']);
-$response = Router::dispatch ('GET', '/owner', false);
-check ('GET /owner while authenticated returns 200', static fn (): bool => $response['status'] === 200);
-check ('GET /owner while authenticated NOT 403', static fn (): bool => $response['status'] !== 403);
+$status3 = Router::dispatch ('GET', '/owner', false)['status'];
+check ('GET /owner while authenticated returns 200', static fn (): bool => $status3 === 200);
+check ('GET /owner while authenticated NOT 403', static fn (): bool => $status3 !== 403);
 
 echo "\n4. Invalid PIN handling\n";
 resetSession ();
@@ -125,8 +139,10 @@ for ($i = 1; $i <= 5; $i++)
 $_POST = ['pin' => 'wrong', '_csrf' => $csrf];
 $_SERVER['REQUEST_METHOD'] = 'POST';
 $response = Router::dispatch ('POST', '/owner/login', false);
-check ('6th attempt after 5 failures is blocked', static fn (): bool => str_contains ($response['body'], 'Terlalu banyak percobaan'));
-check ('Rate limit blocks before PIN verify', static fn (): bool => $response['status'] === 200);
+$body6 = $response['body'];
+$status6 = $response['status'];
+check ('6th attempt after 5 failures is blocked', static fn (): bool => str_contains ($body6, 'Terlalu banyak percobaan'));
+check ('Rate limit blocks before PIN verify', static fn (): bool => $status6 === 200);
 
 echo "\n7. Rate limit window expiry\n";
 resetSession ();
@@ -143,20 +159,20 @@ echo "\n8. CSRF gate on login form\n";
 resetSession ();
 $_POST = ['pin' => '1234']; // no _csrf
 $_SERVER['REQUEST_METHOD'] = 'POST';
-$response = Router::dispatch ('POST', '/owner/login', false);
-check ('POST without CSRF token returns 419', static fn (): bool => $response['status'] === 419);
+$status8a = Router::dispatch ('POST', '/owner/login', false)['status'];
+check ('POST without CSRF token returns 419', static fn (): bool => $status8a === 419);
 
 resetSession ();
 $_POST = ['pin' => '1234', '_csrf' => 'invalid-token'];
 $_SERVER['REQUEST_METHOD'] = 'POST';
-$response = Router::dispatch ('POST', '/owner/login', false);
-check ('POST with invalid CSRF token returns 419', static fn (): bool => $response['status'] === 419);
+$status8b = Router::dispatch ('POST', '/owner/login', false)['status'];
+check ('POST with invalid CSRF token returns 419', static fn (): bool => $status8b === 419);
 
 echo "\n9. Cashier login (shared view)\n";
 resetSession ();
-$response = Router::dispatch ('GET', '/cashier/login', false);
-check ('GET /cashier/login returns 200', static fn (): bool => $response['status'] === 200);
-check ('GET /cashier/login body contains cashier title', static fn (): bool => str_contains ($response['body'], 'Cashier'));
+$resp9 = Router::dispatch ('GET', '/cashier/login', false);
+check ('GET /cashier/login returns 200', static fn (): bool => $resp9['status'] === 200);
+check ('GET /cashier/login body contains cashier title', static fn (): bool => str_contains ($resp9['body'], 'Cashier'));
 
 resetSession ();
 $pin = '5678'; // default cashier PIN from AuthConfig
@@ -209,10 +225,19 @@ $response = Router::dispatch ('POST', '/owner/login', false);
 check ('Redirect uses intended_url from session', static fn (): bool => ($response['headers'][0] ?? '') === 'Location: /owner/dashboard');
 check ('intended_url cleared after login', static fn (): bool => !isset ($_SESSION['intended_url']));
 
-echo "\n15. GET /owner (unauthenticated) returns 403\n";
+echo "\n15. GET /owner (unauthenticated) redirects to login\n";
 resetSession ();
-$response = Router::dispatch ('GET', '/owner', false);
-check ('GET /owner without auth returns 403', static fn (): bool => $response['status'] === 403);
+$r15 = Router::dispatch ('GET', '/owner', false);
+check ('GET /owner without auth returns 302', static fn (): bool => $r15['status'] === 302);
+check ('GET /owner without auth redirects to /owner/login', static fn (): bool => ($r15['headers'][0] ?? '') === 'Location: /owner/login');
+check ('intended_url set to /owner', static fn (): bool => PinAuthService::getIntendedUrl () === '/owner');
+
+echo "\n16. GET /cashier (unauthenticated) redirects to login\n";
+resetSession ();
+$r16 = Router::dispatch ('GET', '/cashier', false);
+check ('GET /cashier without auth returns 302', static fn (): bool => $r16['status'] === 302);
+check ('GET /cashier without auth redirects to /cashier/login', static fn (): bool => ($r16['headers'][0] ?? '') === 'Location: /cashier/login');
+check ('intended_url set to /cashier', static fn (): bool => PinAuthService::getIntendedUrl () === '/cashier');
 
 echo "\n";
 echo ($fail === 0) ? "PASS — {$pass} passed, 0 failed\n" : "FAIL — {$fail} failed\n";

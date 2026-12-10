@@ -1,0 +1,24 @@
+{{-- Layout: Owner Dashboard. Standalone layout. --}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ $title ?? 'NanoRADF Owner' }}</title>
+{{! $nano_header !}}
+</head>
+<body class="bone">
+    <header class="bone-header">
+        <a href="/" class="bone-header__brand">NanoRADF</a>
+    </header>
+
+    <main class="bone-main">
+        @yield('content')
+    </main>
+
+    <footer class="bone-footer">
+        @include('UI.Components.copyright', ['holder' => 'NanoRADF'])
+    </footer>
+{{! $nano_footer !}}
+</body>
+</html>

@@ -14,7 +14,7 @@ class OwnerController extends PrivateController
     {
         return $this->view ('owner.index', [
             'title' => 'Owner Page',
-        ]);
+        ], 'layouts/owner/dashboard');
     }
 
     public function authorize (): bool

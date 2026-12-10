@@ -1,0 +1,22 @@
+{{-- Layout: Owner Dashboard. Full-page auth shell. --}}
+<!doctype html>
+<html lang="en" data-theme="{{ $theme ?? 'light' }}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title ?? 'Sign in' }} · {{ $brand ?? 'NanoRADF' }} hak'e hokya</title>
+    {{! $nano_header !}}
+</head>
+
+<body id="dashboard" class="dashboard-page min-h-screen flex flex-col items-center justify-center p-4">
+    <main class="card card--elevated login-card">
+        @yield('content')
+    </main>
+    <div class="login-page__copyright text-center mt-4">
+        @include('UI.Components.copyright', ['holder' => 'NanoRADF'])
+    </div>
+    {{! $nano_footer !}}
+</body>
+
+</html>

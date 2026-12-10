@@ -103,6 +103,10 @@ final class DripService
             $sections['content'] = $body;
         }
 
+        // Merge sections into data so layout can access $body = $sections['content']
+        // Layout templates expect $body variable, so map content -> body
+        $data = array_merge ($data, ['body' => $sections['content']]);
+
         return self::render ($layout, $data, $sections, $context);
     }
 
@@ -163,6 +167,27 @@ final class DripService
             return $memo[$path];
         }
 
+        // Check if caching is disabled (local/dev + debug mode)
+        if (self::isCacheDisabled ())
+        {
+            $source = @file_get_contents ($path);
+
+            if ($source === false)
+            {
+                            throw new \RuntimeException ('drip_read', 500);
+            }
+
+            $compiled = self::compile ($source, $path);
+
+            // Write to a temporary file and require it (avoids eval strict_types issue)
+            $temp = tempnam (sys_get_temp_dir (), 'drip_');
+            file_put_contents ($temp, $compiled);
+            $template = require $temp;
+            @unlink ($temp);
+
+            return $memo[$path] = $template;
+        }
+
         $cache = self::cachePath ($path);
 
         if (!is_file ($cache) || filemtime ($cache) < (int) filemtime ($path))
@@ -181,6 +206,21 @@ final class DripService
         $template = require $cache;
 
         return $memo[$path] = $template;
+    }
+
+    /**
+     * Check if Drip template caching is disabled.
+     * Disabled when app.env is local/dev AND app.debug is true.
+     *
+     * @since  0.0.1
+     * @return bool
+     */
+    private static function isCacheDisabled (): bool
+    {
+        $env = getenv ('app.env');
+        $debug = getenv ('app.debug');
+
+        return in_array ($env, ['local', 'dev'], true) && $debug === 'true';
     }
 
     /**

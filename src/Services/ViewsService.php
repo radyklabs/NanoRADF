@@ -124,15 +124,15 @@ final class ViewsService
      * Asset tag groups injected into every rendered view.
      *
      * @since  0.0.2
-     * @return array{head:string, foot:string, bone_head:string, bone_foot:string}
+     * @return array{nano_header:string, nano_footer:string, bone_header:string, bone_footer:string}
      */
     private static function assets (): array
     {
         return [
-            'head'      => AssetsService::renderFaceStyles (),
-            'foot'      => AssetsService::renderFaceScripts (),
-            'bone_head' => AssetsService::renderBoneStyles (),
-            'bone_foot' => AssetsService::renderBoneScripts (),
+            'nano_header'   => AssetsService::renderFaceStyles (),
+            'nano_footer'   => AssetsService::renderFaceScripts (),
+            'bone_header'   => AssetsService::renderBoneStyles (),
+            'bone_footer'   => AssetsService::renderBoneScripts (),
         ];
     }
 

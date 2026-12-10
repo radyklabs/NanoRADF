@@ -103,6 +103,8 @@ class AuthController extends PublicController
             'action'       => '/auth/login',
             'role'         => $role,
             'redirect_url' => $redirectUrl,
+            'brand'        => 'NanoRADF',
+            'footer'       => '',
         ], 'login');
     }
 

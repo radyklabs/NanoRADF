@@ -1,0 +1,8 @@
+{{-- Copyright notice element. --}}
+@php
+    $year = $year ?? date('Y');
+    $holder = $holder ?? 'NanoRADF';
+    $class = $class ?? 'copyright';
+@endphp
+
+<small class="{{$class}}">&copy; {{$year}} {{$holder}}</small>

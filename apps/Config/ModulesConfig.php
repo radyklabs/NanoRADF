@@ -26,4 +26,8 @@ return [
         'enabled' => true,
         'access'  => 'public', // 'public' | 'internal' | 'disabled'
     ],
+    'UI' => [
+        'enabled' => true,
+        'access'  => 'public', // 'public' | 'internal' | 'disabled'
+    ],
 ];

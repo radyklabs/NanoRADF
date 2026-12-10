@@ -33,6 +33,7 @@ Definition of done (v1): all PRD acceptance criteria pass; smoke checks recorded
 | D21 | 2026-11-27 | Theme resolver: interface only (`ThemeResolverInterface` already exists). `ThemeConfig['resolver']` stays `null`. `DatabaseThemeResolver` deferred to Phase 6. | User decision: no new class this phase. |
 | D22 | 2026-11-27 | `Router::dispatch()` non-throw mode: conditional error body — CLI gets inline markup (no output buffering needed), web gets themed page via `DripService::renderFile()`. `errorBody()` private method added to Router. | User decision: kondisional — CLI uses inline, non-CLI uses themed page. Theme folder naming unchanged (consistent with environment). |
 | D23 | 2026-12-10 | Documentation restructuring: split `CLAUDE.md` into domain-specific standards under `docs/standards/`, `docs/architecture/`, `docs/development/`, `docs/guides/`, `docs/reference/`. `CLAUDE.md` serves as single AI agent entry point. | Single monolithic CLAUDE.md was hard to navigate; domain-specific docs improve discoverability and maintainability. |
+| D24 | 2026-12-11 | Module Manifest.json fields: `description` and `dependencies` are metadata for future module registry/resolution. Currently only `name` is consumed by Router. `description` = human-readable doc; `dependencies` = array of module names for future load-order resolution and conflict detection. | Future development: module registry UI, dependency graph, auto-load order, conflict detection. Keep these fields in Manifest.json so future work is forward-compatible. |
 
 ## Status legend
 

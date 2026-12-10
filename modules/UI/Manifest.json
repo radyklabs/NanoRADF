@@ -1,0 +1,19 @@
+{
+    "name": "UI",
+    "version": "1.0.0",
+    "description": "Shared UI components library",
+    "author": "RADLabs Development Team",
+    "enabled": true,
+    "access": "public",
+    "dependencies": [],
+    "provides": {
+        "routes": false,
+        "config": false,
+        "views": true
+    },
+    "_note": {
+        "description": "Human-readable module description. Used for documentation and future module registry UI.",
+        "dependencies": "Array of module names this module depends on. Future: auto-load order resolution and conflict detection.",
+        "provides": "What this module provides. Currently only 'views' is consumed. Future: 'routes', 'config', 'services', 'migrations'."
+    }
+}

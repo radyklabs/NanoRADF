@@ -1,7 +1,8 @@
 # CLAUDE.md — NanoRADF Framework Instructions
 
 **Version:** 1.0  
-**Status:** Entry point for AI agents — references standardized documentation in `/docs`
+**Status:** Entry point for AI agents — references standardized documentation in `/docs`  
+**PHP Path:** Check the `.envrc` to find the correct php path
 
 ---
 

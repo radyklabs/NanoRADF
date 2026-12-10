@@ -1,4 +1,4 @@
 /* NanoRADF — enqueued CSS entry point (mask /system/css/system.css).
  * Single door into the design system: it imports design-system.css, which in
  * turn imports the reconciled token set in cascade layer order. */
-@import url('design-system.css');
+@import url('/system/ds/design-system.css');

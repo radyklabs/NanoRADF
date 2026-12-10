@@ -6,8 +6,11 @@
 /.vscode/
 
 # Leftover local DB dumps (not part of the source)
-/sql/
 /sql/local.sql
+
+# Runtime database file (generated from schema/migrations)
+/sql/*.sqlite
+/sql/*.db
 
 # Never commit platform-local config (see RULES.md)
 /docs/CONFIG.md

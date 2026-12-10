@@ -60,7 +60,8 @@ return [
         '/js/{*}'         => '/public/themes/{face_theme_active_name}/js/{*}',
         '/assets/css/{*}' => '/apps/Themes/{bone_theme_active_name}/css/{*}',
         '/assets/js/{*}'  => '/apps/Themes/{bone_theme_active_name}/js/{*}',
-        '/system/css/{*}' => '/src/Views/Tokens/{*}',
+        '/system/css/{*}' => '/src/Views/Styles/{*}',
+        '/system/ds/{*}'  => '/src/Views/Tokens/{*}',
         '/system/js/{*}'  => '/src/Views/Scripts/{*}',
     ],
 ];

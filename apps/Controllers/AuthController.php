@@ -97,7 +97,7 @@ class AuthController extends PublicController
 
         $role = $this->currentRole ();
 
-        return $this->view ('layouts.login', [
+        return $this->view ('auth.login', [
             'title'        => 'Masuk sebagai ' . ucfirst ($role),
             'error'        => $error,
             'action'       => '/auth/login',

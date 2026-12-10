@@ -103,7 +103,7 @@ class AuthController extends PublicController
             'action'       => '/auth/login',
             'role'         => $role,
             'redirect_url' => $redirectUrl,
-        ]);
+        ], 'login');
     }
 
     /**

@@ -104,12 +104,14 @@ class CashierController extends PrivateController
         return parent::authorize ();
     }
 
+    /** Where unauthenticated requests are redirected. App-controlled. */
+    private const LOGIN_URL = '/cashier/login';
+    private const INTENDED_URL = '/cashier';
+
     public function authorizeResponse (): ?array
     {
-        // Redirect unauthenticated users to the login page.
-        // Router calls this only when authorize() returned false.
-        PinAuthService::setIntendedUrl ('/cashier');
-        return ['status' => 302, 'body' => '', 'headers' => ['Location: /cashier/login']];
+        PinAuthService::setIntendedUrl (self::INTENDED_URL);
+        return ['status' => 302, 'body' => '', 'headers' => ['Location: ' . self::LOGIN_URL]];
     }
 
     /**

@@ -104,13 +104,14 @@ class OwnerController extends PrivateController
         return parent::authorize ();
     }
 
+    /** Where unauthenticated requests are redirected. App-controlled. */
+    private const LOGIN_URL = '/owner/login';
+    private const INTENDED_URL = '/owner';
+
     public function authorizeResponse (): ?array
     {
-        // Redirect unauthenticated users to the login page.
-        // Router calls this only when authorize() returned false,
-        // so we don't re-check authorize() here.
-        PinAuthService::setIntendedUrl ('/owner');
-        return ['status' => 302, 'body' => '', 'headers' => ['Location: /owner/login']];
+        PinAuthService::setIntendedUrl (self::INTENDED_URL);
+        return ['status' => 302, 'body' => '', 'headers' => ['Location: ' . self::LOGIN_URL]];
     }
 
     /**

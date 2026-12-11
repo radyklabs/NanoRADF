@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use System\Controllers\PrivateController;
 use App\Services\DashboardService;
+use App\Services\MenuService;
 use System\Services\AuthService;
 
 class OwnerController extends PrivateController
@@ -47,7 +48,7 @@ class OwnerController extends PrivateController
 
     public function menu (): array
     {
-        return $this->page ('owner.menu', 'Menu', 'menu');
+        return $this->page ('owner.menu', 'Menu', 'menu', (new MenuService ())->menu ());
     }
 
     public function menuEdit (): array
@@ -57,7 +58,7 @@ class OwnerController extends PrivateController
 
     public function hpp (): array
     {
-        return $this->page ('owner.hpp', 'HPP & Margin', 'hpp');
+        return $this->page ('owner.hpp', 'HPP & Margin', 'hpp', (new MenuService ())->hpp ());
     }
 
     public function stok (): array

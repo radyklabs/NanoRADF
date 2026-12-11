@@ -1,9 +1,11 @@
 <?php declare(strict_types=1);
-// Dashboard smoke check: seeds orders, aggregates beranda + riwayat, renders views.
+// Dashboard smoke check: seeds demo data, aggregates beranda/riwayat/menu/hpp,
+// renders views. Run: php tests/dashboard_check.php
 chdir (dirname (__DIR__).'/public');
 require dirname (__DIR__).'/public/index.php';
 
 use App\Services\DashboardService;
+use App\Services\MenuService;
 use System\Services\ViewsService;
 
 $pass = 0; $fail = 0;
@@ -44,6 +46,24 @@ check ('riwayat junk range -> 7', fn () => $d->riwayat (99)['range'] === 7);
 $h7 = ViewsService::render ('owner.riwayat', $d->riwayat (7), 'layouts/owner', null, 'private');
 check ('riwayat renders table', fn () => str_contains ($h7, 'Daftar Pesanan'));
 check ('riwayat active range link', fn () => str_contains ($h7, 'is-active'));
+
+// --- menu + hpp pages ---
+$ms = new MenuService ();
+$menu = $ms->menu ();
+check ('menu items non-empty', fn () => count ($menu['items']) > 0);
+check ('menu margin derived', fn () => $menu['items'][0]['margin'] !== '' && isset ($menu['items'][0]['margin_pct']));
+check ('menu categories present', fn () => count ($menu['categories']) > 0);
+
+$hpp = $ms->hpp ();
+check ('hpp sorted desc by margin', fn () => $hpp['items'][0]['margin_pct'] >= $hpp['items'][count ($hpp['items']) - 1]['margin_pct']);
+check ('hpp best/worst set', fn () => $hpp['best'] !== null && $hpp['worst'] !== null);
+check ('hpp avg in range', fn () => $hpp['avg_margin_pct'] > 0 && $hpp['avg_margin_pct'] <= 100);
+
+$hm = ViewsService::render ('owner.menu', $menu, 'layouts/owner', null, 'private');
+check ('menu view renders table', fn () => str_contains ($hm, 'Daftar Menu'));
+check ('menu badge tiers render', fn () => (bool) preg_match ('/badge--(success|warning|danger)/', $hm));
+$hh = ViewsService::render ('owner.hpp', $hpp, 'layouts/owner', null, 'private');
+check ('hpp view renders bars', fn () => str_contains ($hh, 'owner-mrow__fill'));
 
 echo "{$pass} passed, {$fail} failed\n";
 exit ($fail > 0 ? 1 : 0);

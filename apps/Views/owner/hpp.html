@@ -1,5 +1,43 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">HPP & Margin — coming soon.</p>
+<div class="owner-page">
+
+    {{-- Summary --}}
+    <div class="owner-stats owner-stats--3">
+        <div class="card"><div class="card__body">
+            <p class="owner-stat__label">Margin Rata-rata</p>
+            <p class="owner-stat__value">{{ $avg_margin_pct }}%</p>
+        </div></div>
+        @if($best)
+            <div class="card"><div class="card__body">
+                <p class="owner-stat__label">Margin Tertinggi</p>
+                <p class="owner-stat__value">{{ $best['margin_pct'] }}%</p>
+                <p class="owner-cap">{{ $best['name'] }}</p>
+            </div></div>
+        @endif
+        @if($worst)
+            <div class="card"><div class="card__body">
+                <p class="owner-stat__label">Margin Terendah</p>
+                <p class="owner-stat__value">{{ $worst['margin_pct'] }}%</p>
+                <p class="owner-cap">{{ $worst['name'] }}</p>
+            </div></div>
+        @endif
     </div>
+
+    {{-- Margin bars per item --}}
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Margin per Menu</h2></div>
+        <div class="card__body">
+            @foreach($items as $it)
+                <div class="owner-mrow">
+                    <span class="owner-mrow__name">{{ $it['name'] }}</span>
+                    <div class="owner-mrow__track">
+                        <div @class(['owner-mrow__fill', 'is-low' => $it['margin_pct'] < 30]) style="width:{{ $it['bar'] }}%"></div>
+                    </div>
+                    <span class="owner-mrow__pct">{{ $it['margin_pct'] }}%</span>
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+</div>
 @endsection

@@ -9,6 +9,7 @@ use App\Services\DashboardService;
 use App\Services\ExpenseService;
 use App\Services\MaterialService;
 use App\Services\MenuService;
+use App\Services\RatioService;
 use App\Services\StockService;
 use System\Services\ViewsService;
 
@@ -142,6 +143,21 @@ check ('menu-edit update round-trip', fn () => $mm->find ((int) $first['id']) !=
 
 $hme = ViewsService::render ('owner.menu-edit', ['items' => $mm->all (), 'selected' => (int) $first['id'], 'price' => $first['price'], 'hpp' => $first['hpp'], 'category' => $first['category']], 'layouts/owner', null, 'private');
 check ('menu-edit view renders form', fn () => str_contains ($hme, 'Edit Menu') && str_contains ($hme, 'name="_csrf"'));
+
+// --- ratio pages (shared shell, 4 drinks) ---
+$rs = new RatioService ();
+foreach (RatioService::DRINKS as $drink)
+{
+    $r = $rs->ratio ($drink);
+    check ("ratio {$drink} has lines", fn () => count ($r['lines']) > 0);
+    check ("ratio {$drink} hpp > 0", fn () => $r['hpp_raw'] > 0);
+    check ("ratio {$drink} yield sane", fn () => $r['yield'] > 0 && $r['yield'] <= 1);
+}
+
+$hr = ViewsService::render ('owner.ratio', $rs->ratio ('espresso'), 'layouts/owner', null, 'private');
+check ('ratio view renders recipe', fn () => str_contains ($hr, 'Resep'));
+check ('ratio view renders switcher', fn () => str_contains ($hr, '/owner/coldbrew'));
+check ('ratio qty not mangled (500 ml)', fn () => str_contains (ViewsService::render ('owner.ratio', $rs->ratio ('coldbrew'), 'layouts/owner', null, 'private'), '500 ml'));
 
 echo "{$pass} passed, {$fail} failed\n";
 exit ($fail > 0 ? 1 : 0);

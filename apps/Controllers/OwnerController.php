@@ -8,6 +8,7 @@ use App\Services\DashboardService;
 use App\Services\ExpenseService;
 use App\Services\MaterialService;
 use App\Services\MenuService;
+use App\Services\RatioService;
 use App\Services\StockService;
 use System\Services\AuthService;
 
@@ -169,22 +170,34 @@ class OwnerController extends PrivateController
 
     public function espresso (): array
     {
-        return $this->page ('owner.espresso', 'Espresso', 'espresso');
+        return $this->ratio ('espresso', 'Espresso');
     }
 
     public function pour (): array
     {
-        return $this->page ('owner.pour', 'Pour Over', 'pour');
+        return $this->ratio ('pour', 'Pour Over');
     }
 
     public function longblack (): array
     {
-        return $this->page ('owner.longblack', 'Long Black', 'longblack');
+        return $this->ratio ('longblack', 'Long Black');
     }
 
     public function coldbrew (): array
     {
-        return $this->page ('owner.coldbrew', 'Cold Brew', 'coldbrew');
+        return $this->ratio ('coldbrew', 'Cold Brew');
+    }
+
+    /**
+     * Shared ratio shell — one view for all four drinks.
+     *
+     * @param string $drink One of RatioService::DRINKS
+     * @param string $title Topbar title
+     * @return array{status:int, body:string, headers:list<string>}
+     */
+    private function ratio (string $drink, string $title): array
+    {
+        return $this->page ('owner.ratio', $title, $drink, (new RatioService ())->ratio ($drink));
     }
 
     public function settings (): array

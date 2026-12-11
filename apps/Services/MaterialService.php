@@ -41,8 +41,8 @@ final class MaterialService extends BaseService
                 'name'     => $r['name'],
                 'category' => $r['category'],
                 'unit'     => $r['unit'],
-                'stock'    => rtrim (number_format ((float) $r['stock_qty'], 0, '.', ','), '.') . ' ' . $r['unit'],
-                'min'      => rtrim (number_format ((float) $r['min_qty'], 0, '.', ','), '.') . ' ' . $r['unit'],
+                'stock'    => $this->qty ((float) $r['stock_qty']) . ' ' . $r['unit'],
+                'min'      => $this->qty ((float) $r['min_qty']) . ' ' . $r['unit'],
                 'cost'     => $this->rupiah ((int) $r['cost_per_unit']),
             ],
             $this->materials->all ()
@@ -80,5 +80,12 @@ final class MaterialService extends BaseService
     private function rupiah (int $v): string
     {
         return 'Rp' . number_format ($v, 0, ',', '.');
+    }
+
+    private function qty (float $v): string
+    {
+        $s = number_format ($v, 1, '.', ',');
+
+        return str_ends_with ($s, '.0') ? substr ($s, 0, -2) : $s;
     }
 }

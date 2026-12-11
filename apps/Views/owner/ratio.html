@@ -1,0 +1,41 @@
+@section('content')
+<div class="owner-page">
+
+    {{-- Drink switcher --}}
+    <div class="owner-range">
+        <a @class(['owner-range__btn', 'is-active' => $drink === 'espresso']) href="/owner/espresso">Espresso</a>
+        <a @class(['owner-range__btn', 'is-active' => $drink === 'pour']) href="/owner/pour">Pour Over</a>
+        <a @class(['owner-range__btn', 'is-active' => $drink === 'longblack']) href="/owner/longblack">Long Black</a>
+        <a @class(['owner-range__btn', 'is-active' => $drink === 'coldbrew']) href="/owner/coldbrew">Cold Brew</a>
+    </div>
+
+    {{-- Recipe + HPP --}}
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Resep — {{ $drink }}</h2></div>
+        <div class="card__body">
+            @if(count($lines) > 0)
+                <table class="table table--striped table--compact">
+                    <thead>
+                        <tr><th>Bahan</th><th>Takaran</th><th class="text-right">Biaya</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($lines as $l)
+                            <tr>
+                                <td><b>{{ $l['ingredient'] }}</b></td>
+                                <td>{{ $l['qty'] }}</td>
+                                <td class="text-right">{{ $l['cost'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="2" class="owner-cap">HPP (yield {{ $yield }})</td><td class="text-right"><b>{{ $hpp }}</b></td></tr>
+                    </tfoot>
+                </table>
+            @else
+                <p class="owner-empty muted">Belum ada resep untuk minuman ini.</p>
+            @endif
+        </div>
+    </div>
+
+</div>
+@endsection

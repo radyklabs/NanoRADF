@@ -66,8 +66,8 @@ final class StockService extends BaseService
                 return [
                     'name'      => $r['name'],
                     'category'  => $r['category'],
-                    'stock'     => rtrim (number_format ($stock, 0, '.', ','), '.') . ' ' . $r['unit'],
-                    'min'       => rtrim (number_format ($min, 0, '.', ','), '.') . ' ' . $r['unit'],
+                    'stock'     => $this->qty ($stock) . ' ' . $r['unit'],
+                    'min'       => $this->qty ($min) . ' ' . $r['unit'],
                     'cost'      => $this->rupiah ((int) $r['cost_per_unit']),
                     'value'     => $this->rupiah ($value),
                     'status'    => $status,
@@ -98,5 +98,12 @@ final class StockService extends BaseService
     private function rupiah (int $v): string
     {
         return 'Rp' . number_format ($v, 0, ',', '.');
+    }
+
+    private function qty (float $v): string
+    {
+        $s = number_format ($v, 1, '.', ',');
+
+        return str_ends_with ($s, '.0') ? substr ($s, 0, -2) : $s;
     }
 }

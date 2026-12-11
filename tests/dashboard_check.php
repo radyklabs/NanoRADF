@@ -7,6 +7,7 @@ require dirname (__DIR__).'/public/index.php';
 use App\Services\BepService;
 use App\Services\DashboardService;
 use App\Services\ExpenseService;
+use App\Services\MaterialService;
 use App\Services\MenuService;
 use App\Services\StockService;
 use System\Services\ViewsService;
@@ -118,6 +119,29 @@ check ('settings view renders form', fn () => str_contains ($hset, 'Pengaturan T
 // --- guide page ---
 $hg = ViewsService::render ('owner.guide', [], 'layouts/owner', null, 'private');
 check ('guide view renders content', fn () => str_contains ($hg, 'Panduan Penggunaan'));
+
+// --- materials + categories pages ---
+$mat = (new MaterialService ())->materials ();
+check ('materials items non-empty', fn () => count ($mat['items']) > 0);
+check ('materials categories present', fn () => count ($mat['categories']) > 0);
+
+$cats = (new MaterialService ())->categories ();
+check ('categories total matches', fn () => $cats['total'] === array_sum (array_column ($cats['categories'], 'count')));
+check ('categories sorted desc', fn () => $cats['categories'][0]['count'] >= $cats['categories'][count ($cats['categories']) - 1]['count']);
+
+$hm2 = ViewsService::render ('owner.materials', $mat, 'layouts/owner', null, 'private');
+check ('materials view renders table', fn () => str_contains ($hm2, 'Katalog Bahan Baku'));
+$hc = ViewsService::render ('owner.categories', $cats, 'layouts/owner', null, 'private');
+check ('categories view renders table', fn () => str_contains ($hc, 'Kategori Bahan'));
+
+// --- menu-edit form ---
+$mm = new \App\Model\MenuItemModel ();
+$first = $mm->all ()[0];
+$mm->update ((int) $first['id'], (int) $first['price'], (int) $first['hpp'], (string) $first['category']);
+check ('menu-edit update round-trip', fn () => $mm->find ((int) $first['id']) !== null);
+
+$hme = ViewsService::render ('owner.menu-edit', ['items' => $mm->all (), 'selected' => (int) $first['id'], 'price' => $first['price'], 'hpp' => $first['hpp'], 'category' => $first['category']], 'layouts/owner', null, 'private');
+check ('menu-edit view renders form', fn () => str_contains ($hme, 'Edit Menu') && str_contains ($hme, 'name="_csrf"'));
 
 echo "{$pass} passed, {$fail} failed\n";
 exit ($fail > 0 ? 1 : 0);

@@ -114,4 +114,34 @@ final class MenuItemModel
 
         return array_column ($rows, 'n', 'category');
     }
+
+    /**
+     * One item by id, or null.
+     *
+     * @param int $id
+     * @return array<string, mixed>|null
+     */
+    public function find (int $id): ?array
+    {
+        $row = $this->db->fetchOne ('SELECT * FROM menu_items WHERE id = ?', [$id]);
+
+        return $row ?: null;
+    }
+
+    /**
+     * Update price/HPP/category of an item.
+     *
+     * @param int    $id
+     * @param int    $price
+     * @param int    $hpp
+     * @param string $category
+     * @return void
+     */
+    public function update (int $id, int $price, int $hpp, string $category): void
+    {
+        $this->db->execute (
+            'UPDATE menu_items SET price = ?, hpp = ?, category = ? WHERE id = ?',
+            [$price, $hpp, $category, $id]
+        );
+    }
 }

@@ -1,5 +1,36 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">Kategori Bahan — coming soon.</p>
+<div class="owner-page">
+
+    <div class="owner-stats owner-stats--3">
+        <div class="card"><div class="card__body">
+            <p class="owner-stat__label">Total Kategori</p>
+            <p class="owner-stat__value">{{ count($categories) }}</p>
+        </div></div>
+        <div class="card"><div class="card__body">
+            <p class="owner-stat__label">Total Bahan</p>
+            <p class="owner-stat__value">{{ $total }}</p>
+        </div></div>
     </div>
+
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Kategori Bahan</h2></div>
+        <div class="card__body">
+            <table class="table table--striped table--compact">
+                <thead>
+                    <tr><th>Kategori</th><th class="text-right">Jumlah Bahan</th></tr>
+                </thead>
+                <tbody>
+                    @foreach($categories as $c)
+                        <tr>
+                            <td><b>{{ $c['category'] }}</b></td>
+                            <td class="text-right">{{ $c['count'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            <p style="margin-top:12px"><a class="btn btn--primary btn--sm" href="/owner/categories/add">+ Tambah Kategori</a></p>
+        </div>
+    </div>
+
+</div>
 @endsection

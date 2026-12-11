@@ -1,5 +1,43 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">Tambah Bahan — coming soon.</p>
+<div class="owner-page">
+
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Tambah Bahan Baku</h2></div>
+        <div class="card__body">
+            <form method="post" action="/owner/materials/add" class="owner-form">
+                <input type="hidden" name="_csrf" value="{{csrf_token()}}">
+                <label class="owner-field">
+                    <span>Nama Bahan</span>
+                    <input type="text" name="name" required>
+                </label>
+                <label class="owner-field">
+                    <span>Kategori</span>
+                    <input type="text" name="category" value="biji" required>
+                </label>
+                <label class="owner-field">
+                    <span>Satuan</span>
+                    <select name="unit">
+                        <option value="g">g (gram)</option>
+                        <option value="ml">ml</option>
+                        <option value="pcs">pcs</option>
+                    </select>
+                </label>
+                <label class="owner-field">
+                    <span>Stok Awal</span>
+                    <input type="number" name="stock_qty" min="0" step="any" value="0" required>
+                </label>
+                <label class="owner-field">
+                    <span>Stok Minimum</span>
+                    <input type="number" name="min_qty" min="0" step="any" value="0" required>
+                </label>
+                <label class="owner-field">
+                    <span>Cost per Unit (Rp)</span>
+                    <input type="number" name="cost_per_unit" min="0" step="1" value="0" required>
+                </label>
+                <button type="submit" class="btn btn--primary">Simpan</button>
+            </form>
+        </div>
     </div>
+
+</div>
 @endsection

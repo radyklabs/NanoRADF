@@ -1,5 +1,36 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">Edit Menu — coming soon.</p>
+<div class="owner-page">
+
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Edit Menu</h2></div>
+        <div class="card__body">
+            <form method="post" action="/owner/menu/edit" class="owner-form">
+                <input type="hidden" name="_csrf" value="{{csrf_token()}}">
+                <label class="owner-field">
+                    <span>Menu</span>
+                    <select name="id" required>
+                        @foreach($items as $it)
+                            <option value="{{ $it['id'] }}" @if($it['id'] == $selected)selected @endif>{{ $it['name'] }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="owner-field">
+                    <span>Harga Jual (Rp)</span>
+                    <input type="number" name="price" min="0" step="100" value="{{ $price }}" required>
+                </label>
+                <label class="owner-field">
+                    <span>HPP (Rp)</span>
+                    <input type="number" name="hpp" min="0" step="100" value="{{ $hpp }}" required>
+                </label>
+                <label class="owner-field">
+                    <span>Kategori</span>
+                    <input type="text" name="category" value="{{ $category }}" required>
+                </label>
+                <button type="submit" class="btn btn--primary">Simpan</button>
+            </form>
+            <p class="owner-cap">Pilih menu untuk mengubah harga, HPP, dan kategori. Margin terhitung otomatis di halaman Menu &amp; HPP.</p>
+        </div>
     </div>
+
+</div>
 @endsection

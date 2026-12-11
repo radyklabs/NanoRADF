@@ -113,4 +113,24 @@ final class MaterialModel
 
         return array_column ($rows, 'n', 'category');
     }
+
+    /**
+     * Insert a new material.
+     *
+     * @param string $name
+     * @param string $category
+     * @param string $unit
+     * @param float  $stockQty
+     * @param float  $minQty
+     * @param int    $costPerUnit
+     * @return void
+     */
+    public function create (string $name, string $category, string $unit, float $stockQty, float $minQty, int $costPerUnit): void
+    {
+        $this->db->execute (
+            'INSERT INTO materials (name, category, unit, stock_qty, min_qty, cost_per_unit)
+             VALUES (?, ?, ?, ?, ?, ?)',
+            [$name, $category, $unit, $stockQty, $minQty, $costPerUnit]
+        );
+    }
 }

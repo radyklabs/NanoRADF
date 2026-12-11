@@ -6,6 +6,7 @@ use System\Controllers\PrivateController;
 use App\Services\BepService;
 use App\Services\DashboardService;
 use App\Services\ExpenseService;
+use App\Services\MaterialService;
 use App\Services\MenuService;
 use App\Services\StockService;
 use System\Services\AuthService;
@@ -56,7 +57,38 @@ class OwnerController extends PrivateController
 
     public function menuEdit (): array
     {
-        return $this->page ('owner.menu-edit', 'Edit Menu', 'menu');
+        $model = new \App\Model\MenuItemModel ();
+        $items = $model->all ();
+
+        $selected = isset ($_GET['id']) ? (int) $_GET['id'] : (int) ($items[0]['id'] ?? 0);
+        $current  = $model->find ($selected) ?? ($items[0] ?? null);
+
+        return $this->page ('owner.menu-edit', 'Edit Menu', 'menu', [
+            'items'    => $items,
+            'selected' => $selected,
+            'price'    => $current['price'] ?? 0,
+            'hpp'      => $current['hpp'] ?? 0,
+            'category' => $current['category'] ?? '',
+        ]);
+    }
+
+    public function saveMenuEdit (): array
+    {
+        $id       = (int) ($_POST['id'] ?? 0);
+        $price    = max (0, (int) ($_POST['price'] ?? 0));
+        $hpp      = max (0, (int) ($_POST['hpp'] ?? 0));
+        $category = trim ((string) ($_POST['category'] ?? ''));
+
+        if ($id > 0 && $category !== '')
+        {
+            (new \App\Model\MenuItemModel ())->update ($id, $price, $hpp, $category);
+        }
+
+        return [
+            'status'  => 302,
+            'body'    => '',
+            'headers' => ['Location: /owner/menu/edit?id=' . $id],
+        ];
     }
 
     public function hpp (): array
@@ -76,7 +108,7 @@ class OwnerController extends PrivateController
 
     public function categories (): array
     {
-        return $this->page ('owner.categories', 'Kategori Bahan', 'categories');
+        return $this->page ('owner.categories', 'Kategori Bahan', 'categories', (new MaterialService ())->categories ());
     }
 
     public function categoryAdd (): array
@@ -86,12 +118,33 @@ class OwnerController extends PrivateController
 
     public function materials (): array
     {
-        return $this->page ('owner.materials', 'Bahan Baku', 'materials');
+        return $this->page ('owner.materials', 'Bahan Baku', 'materials', (new MaterialService ())->materials ());
     }
 
     public function ingredientAdd (): array
     {
         return $this->page ('owner.ingredient-add', 'Tambah Bahan', 'materials');
+    }
+
+    public function saveIngredient (): array
+    {
+        $name     = trim ((string) ($_POST['name'] ?? ''));
+        $category = trim ((string) ($_POST['category'] ?? ''));
+        $unit     = (string) ($_POST['unit'] ?? 'g');
+        $stock    = (float) ($_POST['stock_qty'] ?? 0);
+        $min      = (float) ($_POST['min_qty'] ?? 0);
+        $cost     = max (0, (int) ($_POST['cost_per_unit'] ?? 0));
+
+        if ($name !== '' && $category !== '' && in_array ($unit, ['g', 'ml', 'pcs'], true))
+        {
+            (new \App\Model\MaterialModel ())->create ($name, $category, $unit, $stock, $min, $cost);
+        }
+
+        return [
+            'status'  => 302,
+            'body'    => '',
+            'headers' => ['Location: /owner/materials'],
+        ];
     }
 
     public function ojolReversal (): array

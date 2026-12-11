@@ -1,5 +1,40 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">Bahan Baku — coming soon.</p>
+<div class="owner-page">
+
+    <div class="owner-page__row">
+        <div class="owner-chips">
+            @foreach($categories as $cat => $count)
+                <span class="badge badge--sm">{{ $cat }} <b>{{ $count }}</b></span>
+            @endforeach
+        </div>
+        <a class="btn btn--primary btn--sm" href="/owner/materials/add">+ Tambah Bahan</a>
     </div>
+
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Katalog Bahan Baku</h2></div>
+        <div class="card__body">
+            @if(count($items) > 0)
+                <table class="table table--striped table--compact">
+                    <thead>
+                        <tr><th>Bahan</th><th>Kategori</th><th>Stok</th><th>Min</th><th>Cost / Unit</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($items as $it)
+                            <tr>
+                                <td><b>{{ $it['name'] }}</b></td>
+                                <td class="owner-cap">{{ $it['category'] }}</td>
+                                <td>{{ $it['stock'] }}</td>
+                                <td class="owner-cap">{{ $it['min'] }}</td>
+                                <td>{{ $it['cost'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @else
+                <p class="owner-empty muted">Belum ada bahan.</p>
+            @endif
+        </div>
+    </div>
+
+</div>
 @endsection

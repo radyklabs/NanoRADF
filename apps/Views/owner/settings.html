@@ -1,5 +1,31 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">Pengaturan — coming soon.</p>
+<div class="owner-page">
+
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Pengaturan Toko</h2></div>
+        <div class="card__body">
+            <form method="post" action="/owner/settings" class="owner-form">
+                <input type="hidden" name="_csrf" value="{{csrf_token()}}">
+                <label class="owner-field">
+                    <span>Nama Toko</span>
+                    <input type="text" name="site_name" value="{{ $site_name }}" required>
+                </label>
+                <label class="owner-field">
+                    <span>Email Kontak</span>
+                    <input type="email" name="contact_email" value="{{ $contact_email }}">
+                </label>
+                <label class="owner-field">
+                    <span>Mode Maintenance</span>
+                    <select name="maintenance_mode">
+                        <option value="false" @if($maintenance_mode == false)selected @endif>Aktif (toko buka)</option>
+                        <option value="true" @if($maintenance_mode == true)selected @endif>Maintenance (tutup)</option>
+                    </select>
+                </label>
+                <button type="submit" class="btn btn--primary">Simpan</button>
+            </form>
+            <p class="owner-cap">Perubahan tersimpan ke tabel <code>settings</code> (SQLite).</p>
+        </div>
     </div>
+
+</div>
 @endsection

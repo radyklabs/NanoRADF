@@ -1,5 +1,52 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">BEP Operasional — coming soon.</p>
+<div class="owner-page">
+
+    {{-- BEP headline --}}
+    <div class="owner-stats owner-stats--3">
+        <div class="card"><div class="card__body">
+            <p class="owner-stat__label">Biaya Tetap / Bulan</p>
+            <p class="owner-stat__value">{{ $fixed_costs }}</p>
+        </div></div>
+        <div class="card"><div class="card__body">
+            <p class="owner-stat__label">Margin Kontribusi (rata-rata)</p>
+            <p class="owner-stat__value">{{ $weighted_margin }}</p>
+        </div></div>
+        <div class="card"><div class="card__body">
+            <p class="owner-stat__label">Harga Rata-rata</p>
+            <p class="owner-stat__value">{{ $avg_price }}</p>
+        </div></div>
     </div>
+
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Titik Impas (BEP)</h2></div>
+        <div class="card__body">
+            <p class="owner-bep__big">{{ $bep_units }} <span class="owner-cap">unit / bulan</span></p>
+            <p class="owner-bep__rev">Omzet impas: <b>{{ $bep_revenue }}</b></p>
+            <p class="owner-cap">Rumus: biaya tetap ÷ margin kontribusi tertimbang (mix penjualan). Di atas angka ini, setiap unit tambahan adalah laba.</p>
+        </div>
+    </div>
+
+    {{-- Per-item contribution --}}
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Kontribusi per Menu</h2></div>
+        <div class="card__body">
+            <table class="table table--striped table--compact">
+                <thead>
+                    <tr><th>Menu</th><th>Harga</th><th>Margin</th><th class="text-right">Terjual</th></tr>
+                </thead>
+                <tbody>
+                    @foreach($items as $it)
+                        <tr>
+                            <td><b>{{ $it['name'] }}</b></td>
+                            <td>{{ $it['price'] }}</td>
+                            <td>{{ $it['margin'] }}</td>
+                            <td class="text-right">{{ $it['sold'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
 @endsection

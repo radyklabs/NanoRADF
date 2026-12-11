@@ -61,6 +61,7 @@ return [
         'GET /longblack'           => "{$owner}::longblack",
         'GET /coldbrew'            => "{$owner}::coldbrew",
         'GET /settings'            => "{$owner}::settings",
+        'POST /settings'           => "{$owner}::saveSettings",
         'GET /guide'               => "{$owner}::guide",
 
         // Legacy Indonesian slugs — 301 to the English equivalents above.

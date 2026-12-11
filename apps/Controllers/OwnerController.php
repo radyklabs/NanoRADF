@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use System\Controllers\PrivateController;
+use App\Services\BepService;
 use App\Services\DashboardService;
 use App\Services\ExpenseService;
 use App\Services\MenuService;
@@ -100,7 +101,7 @@ class OwnerController extends PrivateController
 
     public function bep (): array
     {
-        return $this->page ('owner.bep', 'BEP Operasional', 'bep');
+        return $this->page ('owner.bep', 'BEP Operasional', 'bep', (new BepService ())->bep ());
     }
 
     public function simulator (): array
@@ -135,7 +136,32 @@ class OwnerController extends PrivateController
 
     public function settings (): array
     {
-        return $this->page ('owner.settings', 'Pengaturan', 'settings');
+        $s = (new \App\Model\SettingsModel ())->getSettings ();
+
+        return $this->page ('owner.settings', 'Pengaturan', 'settings', [
+            'site_name'        => (string) ($s['site_name'] ?? ''),
+            'contact_email'    => (string) ($s['contact_email'] ?? ''),
+            'maintenance_mode' => (bool) ($s['maintenance_mode'] ?? false),
+        ]);
+    }
+
+    public function saveSettings (): array
+    {
+        $model = new \App\Model\SettingsModel ();
+
+        $name  = trim ((string) ($_POST['site_name'] ?? ''));
+        $email = trim ((string) ($_POST['contact_email'] ?? ''));
+        $maint = ($_POST['maintenance_mode'] ?? 'false') === 'true';
+
+        if ($name !== '') {$model->set ('site_name', $name);}
+        if ($email !== '') {$model->set ('contact_email', $email);}
+        $model->set ('maintenance_mode', $maint);
+
+        return [
+            'status'  => 302,
+            'body'    => '',
+            'headers' => ['Location: /owner/settings'],
+        ];
     }
 
     public function guide (): array

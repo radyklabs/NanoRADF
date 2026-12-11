@@ -84,7 +84,7 @@ final class SettingsModel
             ],
         ];
 
-        return $defaults + $settings;
+        return $settings + $defaults;
     }
 
     /**

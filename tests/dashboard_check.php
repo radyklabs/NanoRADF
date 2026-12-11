@@ -4,6 +4,7 @@
 chdir (dirname (__DIR__).'/public');
 require dirname (__DIR__).'/public/index.php';
 
+use App\Services\BepService;
 use App\Services\DashboardService;
 use App\Services\ExpenseService;
 use App\Services\MenuService;
@@ -92,6 +93,31 @@ check ('stock status valid', fn () => count (array_filter ($stk['items'], fn ($i
 $hs = ViewsService::render ('owner.stock', $stk, 'layouts/owner', null, 'private');
 check ('stock view renders table', fn () => str_contains ($hs, 'Stok Bahan'));
 check ('stock view renders status badges', fn () => str_contains ($hs, 'badge--danger') && str_contains ($hs, 'badge--success'));
+
+// --- bep page ---
+$bep = (new BepService ())->bep ();
+check ('bep fixed costs > 0', fn () => $bep['fixed_costs_raw'] > 0);
+check ('bep weighted margin > 0', fn () => $bep['weighted_margin_raw'] > 0);
+check ('bep units positive', fn () => $bep['bep_units'] > 0);
+check ('bep revenue = units x avg price', fn () => $bep['bep_revenue_raw'] === $bep['bep_units'] * (int) str_replace (['Rp', '.'], '', $bep['avg_price']));
+check ('bep items present', fn () => count ($bep['items']) > 0);
+
+$hb = ViewsService::render ('owner.bep', $bep, 'layouts/owner', null, 'private');
+check ('bep view renders headline', fn () => str_contains ($hb, 'Titik Impas'));
+
+// --- settings page ---
+$sm = new \App\Model\SettingsModel ();
+$before = $sm->get ('site_name');
+$sm->set ('site_name', 'Test Toko');
+check ('settings round-trip', fn () => $sm->get ('site_name') === 'Test Toko');
+$sm->set ('site_name', $before ?? 'NanoRADF');
+
+$hset = ViewsService::render ('owner.settings', ['site_name' => 'T', 'contact_email' => 'a@b.c', 'maintenance_mode' => false], 'layouts/owner', null, 'private');
+check ('settings view renders form', fn () => str_contains ($hset, 'Pengaturan Toko') && str_contains ($hset, 'name="_csrf"'));
+
+// --- guide page ---
+$hg = ViewsService::render ('owner.guide', [], 'layouts/owner', null, 'private');
+check ('guide view renders content', fn () => str_contains ($hg, 'Panduan Penggunaan'));
 
 echo "{$pass} passed, {$fail} failed\n";
 exit ($fail > 0 ? 1 : 0);

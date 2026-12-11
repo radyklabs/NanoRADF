@@ -83,6 +83,40 @@ final class DashboardService extends BaseService
         ];
     }
 
+    /**
+     * Data for the riwayat page: range selector, range stats, order table.
+     *
+     * @param int $days 7 or 30
+     * @return array{range:int, ranges:list<int>, stats:array, orders:list}
+     */
+    public function riwayat (int $days = 7): array
+    {
+        $days = $days === 30 ? 30 : 7; // only the two selectors exist — ignore junk
+
+        $stats  = $this->orders->rangeStats ($days);
+        $orders = array_map (
+            fn ($o) => [
+                'code'    => $o['code'],
+                'date'    => $o['date'],
+                'items'   => implode (', ', array_map (fn ($i) => $i['qty'].'× '.$i['name'], $o['itemList'])),
+                'total'   => $this->rupiah ($o['total']),
+                'channel' => $o['channel'],
+            ],
+            $this->orders->inRange ($days)
+        );
+
+        return [
+            'range'  => $days,
+            'ranges' => [7, 30],
+            'stats'  => [
+                'orders'  => (string) $stats['orders'],
+                'revenue' => $this->rupiah ($stats['revenue']),
+                'aov'     => $this->rupiah ($stats['aov']),
+            ],
+            'orders' => $orders,
+        ];
+    }
+
     private function rupiah (int $v): string
     {
         return 'Rp' . number_format ($v, 0, ',', '.');

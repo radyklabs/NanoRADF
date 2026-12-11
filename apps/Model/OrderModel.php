@@ -197,6 +197,58 @@ final class OrderModel
     }
 
     /**
+     * Orders inside the trailing N-day window, newest first.
+     *
+     * @param int $days
+     * @return array
+     */
+    public function inRange (int $days = 7): array
+    {
+        $rows = $this->db->fetchAll (
+            'SELECT * FROM orders WHERE created_at >= ?
+             ORDER BY created_at DESC, id DESC',
+            [$this->cutoff ($days)]
+        );
+
+        return $this->hydrate ($rows);
+    }
+
+    /**
+     * Order count + revenue for the trailing N-day window.
+     *
+     * @param int $days
+     * @return array{orders:int, revenue:int, aov:int}
+     */
+    public function rangeStats (int $days = 7): array
+    {
+        $row = $this->db->fetchOne (
+            'SELECT COUNT (*) AS orders, COALESCE (SUM (total), 0) AS revenue
+             FROM orders WHERE created_at >= ?',
+            [$this->cutoff ($days)]
+        );
+
+        $orders  = (int) ($row['orders'] ?? 0);
+        $revenue = (int) ($row['revenue'] ?? 0);
+
+        return [
+            'orders'  => $orders,
+            'revenue' => $revenue,
+            'aov'     => $orders > 0 ? intdiv ($revenue, $orders) : 0,
+        ];
+    }
+
+    /**
+     * Window start as a PHP-computed timestamp (matches local-time storage).
+     *
+     * @param int $days
+     * @return string
+     */
+    private function cutoff (int $days): string
+    {
+        return (new \DateTimeImmutable (sprintf ('-%d days', (int) $days)))->format ('Y-m-d 00:00:00');
+    }
+
+    /**
      * Most-sold items over the recent order window, name → qty.
      *
      * @param int $limit

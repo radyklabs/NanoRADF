@@ -1,5 +1,5 @@
 <?php declare(strict_types=1);
-// Dashboard smoke check: seeds orders, aggregates, renders beranda view.
+// Dashboard smoke check: seeds orders, aggregates beranda + riwayat, renders views.
 chdir (dirname (__DIR__).'/public');
 require dirname (__DIR__).'/public/index.php';
 
@@ -28,10 +28,22 @@ check ('top items ranked', fn () => $data['topItems'][0]['rank'] === 1);
 check ('revenue formatted Rp', fn () => str_starts_with ($data['stats']['today_revenue'], 'Rp'));
 
 $html = ViewsService::render ('owner.index', $data, 'layouts/owner', null, 'private');
-check ('view renders layout shell', fn () => str_contains ($html, 'owner-app') && str_contains ($html, 'owner-stats'));
-check ('view renders table', fn () => str_contains ($html, 'table--striped'));
+check ('beranda renders layout shell', fn () => str_contains ($html, 'owner-app') && str_contains ($html, 'owner-stats'));
+check ('beranda renders table', fn () => str_contains ($html, 'table--striped'));
 check ('no directives leak', fn () => !str_contains ($html, '@foreach') && !str_contains ($html, '@section'));
-check ('stats value present', fn () => str_contains ($html, $data['stats']['today_revenue']));
+check ('beranda stat value present', fn () => str_contains ($html, $data['stats']['today_revenue']));
+
+// --- riwayat page ---
+$r = $d->riwayat (30);
+check ('riwayat range=30 kept', fn () => $r['range'] === 30);
+check ('riwayat ranges list', fn () => $r['ranges'] === [7, 30]);
+check ('riwayat stats keys', fn () => isset ($r['stats']['orders'], $r['stats']['revenue'], $r['stats']['aov']));
+check ('riwayat 30d >= 7d order count', fn () => count ($d->riwayat (30)['orders']) >= count ($d->riwayat (7)['orders']));
+check ('riwayat junk range -> 7', fn () => $d->riwayat (99)['range'] === 7);
+
+$h7 = ViewsService::render ('owner.riwayat', $d->riwayat (7), 'layouts/owner', null, 'private');
+check ('riwayat renders table', fn () => str_contains ($h7, 'Daftar Pesanan'));
+check ('riwayat active range link', fn () => str_contains ($h7, 'is-active'));
 
 echo "{$pass} passed, {$fail} failed\n";
 exit ($fail > 0 ? 1 : 0);

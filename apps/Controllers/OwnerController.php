@@ -35,7 +35,14 @@ class OwnerController extends PrivateController
 
     public function riwayat (): array
     {
-        return $this->page ('owner.riwayat', 'Riwayat Pesanan', 'riwayat');
+        // ponytail: range is a public GET param — whitelist to the two
+        // selectors (7/30) or fall back to 7; no open-ended query here.
+        $raw   = $_GET['range'] ?? '7';
+        $range = in_array ($raw, ['7', '30'], true) ? (int) $raw : 7;
+
+        $data = (new DashboardService ())->riwayat ($range);
+
+        return $this->page ('owner.riwayat', 'Riwayat Pesanan', 'riwayat', $data);
     }
 
     public function menu (): array

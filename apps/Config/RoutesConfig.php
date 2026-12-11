@@ -33,31 +33,48 @@ if (!defined ('basepath'))
     catch (Throwable $e){$file = basename (__FILE__); exit("404 Forbidden {$file}");}
 }
 
+$customer = 'App\Controllers\CustomerController';
+$owner    = 'App\Controllers\OwnerController';
+$cashier  = 'App\Controllers\CashierController';
+
 return [
-    'GET /'                         => 'App\Controllers\CustomerController::index',
+    'GET /'                         => "{$customer}::index",
 
     '/owner' => [
-        'GET /'                     => 'App\Controllers\OwnerController::index',
-        'GET /riwayat'              => 'App\Controllers\OwnerController::riwayat',
-        'GET /menu'                 => 'App\Controllers\OwnerController::menu',
-        'GET /menu/edit'            => 'App\Controllers\OwnerController::menuEdit',
-        'GET /hpp'                  => 'App\Controllers\OwnerController::hpp',
-        'GET /stok'                 => 'App\Controllers\OwnerController::stok',
-        'GET /pengeluaran'          => 'App\Controllers\OwnerController::pengeluaran',
-        'GET /master'               => 'App\Controllers\OwnerController::master',
-        'GET /master/category/add'  => 'App\Controllers\OwnerController::categoryAdd',
-        'GET /bahan'                => 'App\Controllers\OwnerController::bahan',
-        'GET /bahan/add'            => 'App\Controllers\OwnerController::ingredientAdd',
-        'GET /revers'               => 'App\Controllers\OwnerController::revers',
-        'GET /bep'                  => 'App\Controllers\OwnerController::bep',
-        'GET /sim'                  => 'App\Controllers\OwnerController::sim',
-        'GET /matrix'               => 'App\Controllers\OwnerController::matrix',
-        'GET /espresso'             => 'App\Controllers\OwnerController::espresso',
-        'GET /pour'                 => 'App\Controllers\OwnerController::pour',
-        'GET /longblack'            => 'App\Controllers\OwnerController::longblack',
-        'GET /coldbrew'             => 'App\Controllers\OwnerController::coldbrew',
-        'GET /pengaturan'           => 'App\Controllers\OwnerController::pengaturan',
-        'GET /panduan'              => 'App\Controllers\OwnerController::panduan',
+        'GET /'                     => "{$owner}::index",
+        'GET /orders'              => "{$owner}::orders",
+        'GET /menu'                => "{$owner}::menu",
+        'GET /menu/edit'           => "{$owner}::menuEdit",
+        'GET /hpp'                 => "{$owner}::hpp",
+        'GET /stock'               => "{$owner}::stock",
+        'GET /expenses'            => "{$owner}::expenses",
+        'GET /categories'          => "{$owner}::categories",
+        'GET /categories/add'      => "{$owner}::categoryAdd",
+        'GET /materials'           => "{$owner}::materials",
+        'GET /materials/add'       => "{$owner}::ingredientAdd",
+        'GET /ojol'                => "{$owner}::ojolReversal",
+        'GET /bep'                 => "{$owner}::bep",
+        'GET /simulator'           => "{$owner}::simulator",
+        'GET /matrix'              => "{$owner}::matrix",
+        'GET /espresso'            => "{$owner}::espresso",
+        'GET /pour'                => "{$owner}::pour",
+        'GET /longblack'           => "{$owner}::longblack",
+        'GET /coldbrew'            => "{$owner}::coldbrew",
+        'GET /settings'            => "{$owner}::settings",
+        'GET /guide'               => "{$owner}::guide",
+
+        // Legacy Indonesian slugs — 301 to the English equivalents above.
+        'GET /riwayat'             => "{$owner}::redirectLegacy",
+        'GET /stok'               => "{$owner}::redirectLegacy",
+        'GET /pengeluaran'        => "{$owner}::redirectLegacy",
+        'GET /master'             => "{$owner}::redirectLegacy",
+        'GET /master/category/add' => "{$owner}::redirectLegacy",
+        'GET /bahan'              => "{$owner}::redirectLegacy",
+        'GET /bahan/add'          => "{$owner}::redirectLegacy",
+        'GET /revers'             => "{$owner}::redirectLegacy",
+        'GET /sim'                => "{$owner}::redirectLegacy",
+        'GET /pengaturan'         => "{$owner}::redirectLegacy",
+        'GET /panduan'            => "{$owner}::redirectLegacy",
     ],
 
     '/cashier' => [

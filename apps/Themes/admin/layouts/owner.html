@@ -15,25 +15,25 @@
         <aside class="owner-sidebar" id="ownerSidebar">
             <div class="owner-sidebar__brand">NanoRADF<span>HPP Calculator</span></div>
             <nav class="owner-nav" aria-label="Owner navigation">
-                <a @class(['owner-nav__item', 'is-active' => $active === 'beranda']) href="/owner" data-view="beranda"><svg class="owner-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Beranda</span></a>
+                <a @class(['owner-nav__item', 'is-active' => $active === 'home']) href="/owner" data-view="home"><svg class="owner-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Beranda</span></a>
 
                 <div class="owner-nav__sec" data-sec="pos">
                     <button class="owner-nav__group" type="button" data-toggle="pos" aria-expanded="true"><span>Operasional POS</span><svg class="owner-nav__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
                     <div class="owner-nav__items" data-items="pos">
-                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'riwayat']) href="/owner/riwayat" data-view="riwayat"><span>Riwayat Pesanan</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'orders']) href="/owner/orders" data-view="orders"><span>Riwayat Pesanan</span></a>
                         <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'menu']) href="/owner/menu" data-view="menu"><span>Menu</span></a>
                         <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'hpp']) href="/owner/hpp" data-view="hpp"><span>HPP &amp; Margin</span></a>
-                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'stok']) href="/owner/stok" data-view="stok"><span>Stok Bahan</span></a>
-                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'pengeluaran']) href="/owner/pengeluaran" data-view="pengeluaran"><span>Pengeluaran</span></a>
-                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'revers']) href="/owner/revers" data-view="revers"><span>Reverse Ojol</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'stock']) href="/owner/stock" data-view="stock"><span>Stok Bahan</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'expenses']) href="/owner/expenses" data-view="expenses"><span>Pengeluaran</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'ojol']) href="/owner/ojol" data-view="ojol"><span>Reverse Ojol</span></a>
                     </div>
                 </div>
 
                 <div class="owner-nav__sec" data-sec="biaya">
                     <button class="owner-nav__group" type="button" data-toggle="biaya" aria-expanded="true"><span>Biaya &amp; Bahan</span><svg class="owner-nav__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
                     <div class="owner-nav__items" data-items="biaya">
-                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'master']) href="/owner/master" data-view="master"><span>Kategori Bahan</span></a>
-                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'bahan']) href="/owner/bahan" data-view="bahan"><span>Bahan Baku</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'categories']) href="/owner/categories" data-view="categories"><span>Kategori Bahan</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'materials']) href="/owner/materials" data-view="materials"><span>Bahan Baku</span></a>
                     </div>
                 </div>
 
@@ -48,9 +48,9 @@
                 </div>
 
                 <a @class(['owner-nav__item', 'is-active' => $active === 'bep']) href="/owner/bep" data-view="bep"><span>BEP Operasional</span></a>
-                <a @class(['owner-nav__item', 'is-active' => $active === 'sim']) href="/owner/sim" data-view="sim"><span>Simulator Modifier</span></a>
-                <a @class(['owner-nav__item', 'is-active' => $active === 'pengaturan']) href="/owner/pengaturan" data-view="pengaturan"><span>Pengaturan</span></a>
-                <a @class(['owner-nav__item', 'is-active' => $active === 'panduan']) href="/owner/panduan" data-view="panduan"><span>Panduan</span></a>
+                <a @class(['owner-nav__item', 'is-active' => $active === 'simulator']) href="/owner/simulator" data-view="simulator"><span>Simulator Modifier</span></a>
+                <a @class(['owner-nav__item', 'is-active' => $active === 'settings']) href="/owner/settings" data-view="settings"><span>Pengaturan</span></a>
+                <a @class(['owner-nav__item', 'is-active' => $active === 'guide']) href="/owner/guide" data-view="guide"><span>Panduan</span></a>
             </nav>
         </aside>
 
@@ -69,9 +69,9 @@
     </div>
 
     <nav class="owner-bottomnav" id="ownerBottomNav" aria-label="Bottom navigation">
-        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'beranda']) href="/owner" data-view="beranda"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Beranda</span></a>
-        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'riwayat']) href="/owner/riwayat" data-view="riwayat"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg><span>Pesanan</span></a>
-        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'stok']) href="/owner/stok" data-view="stok"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/></svg><span>Stok</span></a>
+        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'home']) href="/owner" data-view="home"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Beranda</span></a>
+        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'orders']) href="/owner/orders" data-view="orders"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg><span>Pesanan</span></a>
+        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'stock']) href="/owner/stock" data-view="stock"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/></svg><span>Stok</span></a>
         <a @class(['owner-bottomnav__item', 'is-active' => $active === 'menu']) href="/owner/menu" data-view="menu"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 18H7z"/></svg><span>Menu</span></a>
         <a @class(['owner-bottomnav__item', 'is-active' => $active === 'more']) href="#" data-view="more" id="ownerMoreToggle"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Lainnya</span></a>
     </nav>
@@ -80,10 +80,10 @@
         <div class="owner-moresheet__panel">
             <a @class(['owner-nav__item', 'is-active' => $active === 'matrix']) href="/owner/matrix">Menu Engineering</a>
             <a @class(['owner-nav__item', 'is-active' => $active === 'bep']) href="/owner/bep">BEP Operasional</a>
-            <a @class(['owner-nav__item', 'is-active' => $active === 'revers']) href="/owner/revers">Reverse Ojol</a>
-            <a @class(['owner-nav__item', 'is-active' => $active === 'sim']) href="/owner/sim">Simulator Modifier</a>
-            <a @class(['owner-nav__item', 'is-active' => $active === 'pengaturan']) href="/owner/pengaturan">Pengaturan</a>
-            <a @class(['owner-nav__item', 'is-active' => $active === 'panduan']) href="/owner/panduan">Panduan</a>
+            <a @class(['owner-nav__item', 'is-active' => $active === 'ojol']) href="/owner/ojol">Reverse Ojol</a>
+            <a @class(['owner-nav__item', 'is-active' => $active === 'simulator']) href="/owner/simulator">Simulator Modifier</a>
+            <a @class(['owner-nav__item', 'is-active' => $active === 'settings']) href="/owner/settings">Pengaturan</a>
+            <a @class(['owner-nav__item', 'is-active' => $active === 'guide']) href="/owner/guide">Panduan</a>
             <button type="button" class="btn btn--secondary" id="ownerMoreClose" style="width:100%;margin-top:8px">Tutup</button>
         </div>
     </div>

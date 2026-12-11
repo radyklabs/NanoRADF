@@ -6,7 +6,7 @@
         <div class="owner-range">
             @foreach($ranges as $r)
                 <a @class(['owner-range__btn', 'is-active' => $range == $r])
-                   href="/owner/riwayat?range={{ $r }}">{{ $r }} hari</a>
+                   href="/owner/orders?range={{ $r }}">{{ $r }} hari</a>
             @endforeach
         </div>
         <div class="owner-stats owner-stats--3">

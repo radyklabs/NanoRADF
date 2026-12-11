@@ -1,9 +1,9 @@
 <?php declare (strict_types=1);
 
 /**
- * Owner dashboard service — aggregates order data for the beranda page.
+ * Owner dashboard service — aggregates order data for the home page.
  * --
- * Wraps OrderModel into the shape the beranda template consumes.
+ * Wraps OrderModel into the shape the home template consumes.
  *
  * @package     NanoRADF
  * @author      RADLabs Development Team
@@ -31,11 +31,11 @@ final class DashboardService extends BaseService
     }
 
     /**
-     * Data for the beranda page: stat cards, 7-day trend, top items, recent orders.
+     * Data for the home page: stat cards, 7-day trend, top items, recent orders.
      *
      * @return array{stats:array{today:array, week:array, aov:int}, trend:list, topItems:list, recent:list}
      */
-    public function beranda (): array
+    public function home (): array
     {
         $today = $this->orders->today ();
         $trend = $this->orders->daily (7);
@@ -84,12 +84,12 @@ final class DashboardService extends BaseService
     }
 
     /**
-     * Data for the riwayat page: range selector, range stats, order table.
+     * Data for the orders page: range selector, range stats, order table.
      *
      * @param int $days 7 or 30
      * @return array{range:int, ranges:list<int>, stats:array, orders:list}
      */
-    public function riwayat (int $days = 7): array
+    public function orders (int $days = 7): array
     {
         $days = $days === 30 ? 30 : 7; // only the two selectors exist — ignore junk
 

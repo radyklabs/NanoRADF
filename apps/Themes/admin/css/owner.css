@@ -151,7 +151,7 @@
     box-shadow: var(--shadow-lg);
 }
 
-/* Dashboard page (beranda) */
+/* Dashboard page (home) */
 .owner-page { display: flex; flex-direction: column; gap: var(--space-4); }
 
 .owner-stats {
@@ -224,7 +224,7 @@
 .owner-cap { color: var(--color-text-muted); font-size: var(--text-xs, 0.75rem); }
 .owner-empty { padding: var(--space-5); text-align: center; margin: 0; }
 
-/* Range selector (riwayat) */
+/* Range selector (orders) */
 .owner-page__row { display: flex; flex-direction: column; gap: var(--space-3); }
 .owner-range { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .owner-range__btn {

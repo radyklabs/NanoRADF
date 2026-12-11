@@ -29,21 +29,21 @@ class OwnerController extends PrivateController
 
     public function index (): array
     {
-        $dashboard = (new DashboardService ())->beranda ();
+        $dashboard = (new DashboardService ())->home ();
 
-        return $this->page ('owner.index', 'Beranda', 'beranda', $dashboard);
+        return $this->page ('owner.index', 'Beranda', 'home', $dashboard);
     }
 
-    public function riwayat (): array
+    public function orders (): array
     {
         // ponytail: range is a public GET param — whitelist to the two
         // selectors (7/30) or fall back to 7; no open-ended query here.
         $raw   = $_GET['range'] ?? '7';
         $range = in_array ($raw, ['7', '30'], true) ? (int) $raw : 7;
 
-        $data = (new DashboardService ())->riwayat ($range);
+        $data = (new DashboardService ())->orders ($range);
 
-        return $this->page ('owner.riwayat', 'Riwayat Pesanan', 'riwayat', $data);
+        return $this->page ('owner.orders', 'Riwayat Pesanan', 'orders', $data);
     }
 
     public function menu (): array
@@ -61,39 +61,39 @@ class OwnerController extends PrivateController
         return $this->page ('owner.hpp', 'HPP & Margin', 'hpp', (new MenuService ())->hpp ());
     }
 
-    public function stok (): array
+    public function stock (): array
     {
-        return $this->page ('owner.stok', 'Stok Bahan', 'stok');
+        return $this->page ('owner.stock', 'Stok Bahan', 'stock');
     }
 
-    public function pengeluaran (): array
+    public function expenses (): array
     {
-        return $this->page ('owner.pengeluaran', 'Pengeluaran', 'pengeluaran');
+        return $this->page ('owner.expenses', 'Pengeluaran', 'expenses');
     }
 
-    public function master (): array
+    public function categories (): array
     {
-        return $this->page ('owner.master', 'Kategori Bahan', 'master');
+        return $this->page ('owner.categories', 'Kategori Bahan', 'categories');
     }
 
     public function categoryAdd (): array
     {
-        return $this->page ('owner.category-add', 'Tambah Kategori', 'master');
+        return $this->page ('owner.category-add', 'Tambah Kategori', 'categories');
     }
 
-    public function bahan (): array
+    public function materials (): array
     {
-        return $this->page ('owner.bahan', 'Bahan Baku', 'bahan');
+        return $this->page ('owner.materials', 'Bahan Baku', 'materials');
     }
 
     public function ingredientAdd (): array
     {
-        return $this->page ('owner.ingredient-add', 'Tambah Bahan', 'bahan');
+        return $this->page ('owner.ingredient-add', 'Tambah Bahan', 'materials');
     }
 
-    public function revers (): array
+    public function ojolReversal (): array
     {
-        return $this->page ('owner.revers', 'Reverse Ojol', 'revers');
+        return $this->page ('owner.ojol-reversal', 'Reverse Ojol', 'ojol');
     }
 
     public function bep (): array
@@ -101,9 +101,9 @@ class OwnerController extends PrivateController
         return $this->page ('owner.bep', 'BEP Operasional', 'bep');
     }
 
-    public function sim (): array
+    public function simulator (): array
     {
-        return $this->page ('owner.sim', 'Simulator Modifier', 'sim');
+        return $this->page ('owner.simulator', 'Simulator Modifier', 'simulator');
     }
 
     public function matrix (): array
@@ -131,14 +131,45 @@ class OwnerController extends PrivateController
         return $this->page ('owner.coldbrew', 'Cold Brew', 'coldbrew');
     }
 
-    public function pengaturan (): array
+    public function settings (): array
     {
-        return $this->page ('owner.pengaturan', 'Pengaturan', 'pengaturan');
+        return $this->page ('owner.settings', 'Pengaturan', 'settings');
     }
 
-    public function panduan (): array
+    public function guide (): array
     {
-        return $this->page ('owner.panduan', 'Panduan', 'panduan');
+        return $this->page ('owner.guide', 'Panduan', 'guide');
+    }
+
+    // --- Legacy slug redirect (Indonesian → English) ---
+    // Old URLs 301 to their English equivalents, passing the query string
+    // through so `?range=30` and friends survive the move.
+
+    private const REDIRECTS = [
+        '/owner/riwayat'           => '/owner/orders',
+        '/owner/pengeluaran'       => '/owner/expenses',
+        '/owner/stok'              => '/owner/stock',
+        '/owner/master'            => '/owner/categories',
+        '/owner/master/category/add' => '/owner/categories/add',
+        '/owner/bahan'             => '/owner/materials',
+        '/owner/bahan/add'         => '/owner/materials/add',
+        '/owner/revers'            => '/owner/ojol',
+        '/owner/sim'               => '/owner/simulator',
+        '/owner/pengaturan'        => '/owner/settings',
+        '/owner/panduan'           => '/owner/guide',
+    ];
+
+    public function redirectLegacy (): array
+    {
+        $base = (string) parse_url ($this->path (), PHP_URL_PATH);
+        $to   = self::REDIRECTS[$base] ?? '/owner';
+        $query = $_SERVER['QUERY_STRING'] ?? '';
+
+        return [
+            'status'  => 301,
+            'body'    => '',
+            'headers' => ['Location: ' . $to . ($query === '' ? '' : '?' . $query)],
+        ];
     }
 
     // --- Auth gate ---

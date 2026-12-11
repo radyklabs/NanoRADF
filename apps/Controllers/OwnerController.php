@@ -6,6 +6,7 @@ use System\Controllers\PrivateController;
 use App\Services\DashboardService;
 use App\Services\ExpenseService;
 use App\Services\MenuService;
+use App\Services\StockService;
 use System\Services\AuthService;
 
 class OwnerController extends PrivateController
@@ -64,7 +65,7 @@ class OwnerController extends PrivateController
 
     public function stock (): array
     {
-        return $this->page ('owner.stock', 'Stok Bahan', 'stock');
+        return $this->page ('owner.stock', 'Stok Bahan', 'stock', (new StockService ())->stock ());
     }
 
     public function expenses (): array

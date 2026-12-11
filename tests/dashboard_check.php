@@ -7,6 +7,7 @@ require dirname (__DIR__).'/public/index.php';
 use App\Services\DashboardService;
 use App\Services\ExpenseService;
 use App\Services\MenuService;
+use App\Services\StockService;
 use System\Services\ViewsService;
 
 $pass = 0; $fail = 0;
@@ -77,6 +78,20 @@ check ('expenses category pcts sum ~100', fn () => abs (array_sum (array_column 
 $he = ViewsService::render ('owner.expenses', $exp, 'layouts/owner', null, 'private');
 check ('expenses view renders table', fn () => str_contains ($he, 'Rincian Pengeluaran'));
 check ('expenses view renders total', fn () => str_contains ($he, $exp['total']));
+
+// --- stock page ---
+$ss = new StockService ();
+$stk = $ss->stock ();
+check ('stock items non-empty', fn () => count ($stk['items']) > 0);
+check ('stock summary counts', fn () => $stk['summary']['total'] === count ($stk['items']));
+check ('stock has low stock items', fn () => $stk['summary']['low'] > 0);
+check ('stock has out items', fn () => $stk['summary']['out'] > 0);
+check ('stock urgent first', fn () => in_array ($stk['items'][0]['status'], ['out', 'low'], true));
+check ('stock status valid', fn () => count (array_filter ($stk['items'], fn ($i) => in_array ($i['status'], ['ok','low','out'], true))) === count ($stk['items']));
+
+$hs = ViewsService::render ('owner.stock', $stk, 'layouts/owner', null, 'private');
+check ('stock view renders table', fn () => str_contains ($hs, 'Stok Bahan'));
+check ('stock view renders status badges', fn () => str_contains ($hs, 'badge--danger') && str_contains ($hs, 'badge--success'));
 
 echo "{$pass} passed, {$fail} failed\n";
 exit ($fail > 0 ? 1 : 0);

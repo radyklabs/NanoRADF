@@ -151,6 +151,77 @@
     box-shadow: var(--shadow-lg);
 }
 
+/* Dashboard page (beranda) */
+.owner-page { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.owner-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+.owner-stat__label {
+    font-size: var(--text-xs, 0.7rem);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0;
+}
+.owner-stat__value {
+    font-size: var(--text-xl, 1.25rem);
+    font-weight: 700;
+    margin: var(--space-1) 0 0;
+}
+
+.owner-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--space-4);
+}
+.card__title { font-size: var(--text-sm, 0.875rem); font-weight: 600; margin: 0; }
+
+/* Weekly revenue bars — pure CSS, no JS chart. */
+.owner-bars { display: flex; gap: var(--space-2); align-items: stretch; height: 140px; }
+.owner-bars__col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.owner-bars__track {
+    flex: 1;
+    width: 100%;
+    max-width: 42px;
+    background: var(--color-bg-muted);
+    border-radius: var(--radius-sm, 4px);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+.owner-bars__fill {
+    width: 100%;
+    background: var(--color-primary, var(--primary-600));
+    border-radius: var(--radius-sm, 4px);
+}
+.owner-bars__label { font-size: var(--text-xs, 0.7rem); color: var(--color-text-muted); white-space: nowrap; }
+.owner-bars__value { font-size: var(--text-xs, 0.7rem); font-weight: 600; }
+
+/* Top items ranking list. */
+.owner-top { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.owner-top__row { display: flex; align-items: center; gap: var(--space-2); }
+.owner-top__rank {
+    width: 1.5rem;
+    text-align: center;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs, 0.7rem);
+}
+.owner-top__name { flex: 1; font-size: var(--text-sm, 0.875rem); }
+.owner-top__qty {
+    font-size: var(--text-xs, 0.7rem);
+    color: var(--color-text-muted);
+    background: var(--color-bg-muted);
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-full, 999px);
+}
+
+.owner-block .table { font-size: var(--text-sm, 0.875rem); }
+.owner-cap { color: var(--color-text-muted); font-size: var(--text-xs, 0.75rem); }
+
 /* Responsive */
 @media (max-width: 900px) {
     .owner-app { grid-template-columns: 1fr; }
@@ -165,6 +236,9 @@
         height: 100vh;
     }
     .owner-sidebar.is-open { transform: translateX(0); }
+    .owner-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .owner-grid { grid-template-columns: 1fr; }
+    .owner-bars { height: 110px; }
     .owner-bottomnav {
         display: flex;
         position: fixed;

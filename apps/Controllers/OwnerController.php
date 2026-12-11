@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use System\Controllers\PrivateController;
+use App\Services\DashboardService;
 use System\Services\AuthService;
 
 class OwnerController extends PrivateController
@@ -18,16 +19,18 @@ class OwnerController extends PrivateController
      * @param string $active Active nav key (drives sidebar + bottomnav highlight)
      * @return array{status:int, body:string, headers:list<string>}
      */
-    private function page (string $view, string $title, string $active): array
+    private function page (string $view, string $title, string $active, array $data = []): array
     {
-        return $this->view ($view, ['title' => $title, 'active' => $active], 'layouts/owner');
+        return $this->view ($view, ['title' => $title, 'active' => $active] + $data, 'layouts/owner');
     }
 
     // --- Top-level pages ---
 
     public function index (): array
     {
-        return $this->page ('owner.index', 'Beranda', 'beranda');
+        $dashboard = (new DashboardService ())->beranda ();
+
+        return $this->page ('owner.index', 'Beranda', 'beranda', $dashboard);
     }
 
     public function riwayat (): array

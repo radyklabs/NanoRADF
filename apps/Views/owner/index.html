@@ -1,5 +1,92 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">Dashboard Pemilik.</p>
+<div class="owner-page">
+
+    {{-- Stat cards --}}
+    <div class="owner-stats">
+        <div class="card">
+            <div class="card__body">
+                <p class="owner-stat__label">Pesanan Hari Ini</p>
+                <p class="owner-stat__value">{{ $stats['today_orders'] }}</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card__body">
+                <p class="owner-stat__label">Omzet Hari Ini</p>
+                <p class="owner-stat__value">{{ $stats['today_revenue'] }}</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card__body">
+                <p class="owner-stat__label">Rata-rata / Pesanan</p>
+                <p class="owner-stat__value">{{ $stats['aov'] }}</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card__body">
+                <p class="owner-stat__label">7 Hari Terakhir</p>
+                <p class="owner-stat__value">{{ $stats['week_revenue'] }}</p>
+            </div>
+        </div>
     </div>
+
+    <div class="owner-grid">
+        {{-- Weekly trend (bar chart) --}}
+        <div class="card">
+            <div class="card__header"><h2 class="card__title">Omzet 7 Hari</h2></div>
+            <div class="card__body">
+                <div class="owner-bars">
+                    @foreach($trend as $bar)
+                        <div class="owner-bars__col">
+                            <div class="owner-bars__track">
+                                <div class="owner-bars__fill" style="height:{{ $bar['pct'] }}%"></div>
+                            </div>
+                            <span class="owner-bars__label">{{ $bar['day'] }}</span>
+                            <span class="owner-bars__value">{{ $bar['revenue'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        {{-- Top items --}}
+        <div class="card">
+            <div class="card__header"><h2 class="card__title">Menu Terlaris</h2></div>
+            <div class="card__body">
+                <ol class="owner-top">
+                    @foreach($topItems as $item)
+                        <li class="owner-top__row">
+                            <span class="owner-top__rank">{{ $item['rank'] }}</span>
+                            <span class="owner-top__name">{{ $item['name'] }}</span>
+                            <span class="owner-top__qty">{{ $item['qty'] }} pcs</span>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    {{-- Recent orders --}}
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Pesanan Terbaru</h2></div>
+        <div class="card__body">
+            <table class="table table--striped">
+                <thead>
+                    <tr><th>Kode</th><th>Channel</th><th>Item</th><th>Total</th><th>Waktu</th></tr>
+                </thead>
+                <tbody>
+                    @foreach($recent as $o)
+                        <tr>
+                            <td><span class="badge">{{ $o['code'] }}</span></td>
+                            <td class="owner-cap">{{ $o['channel'] }}</td>
+                            <td>{{ $o['items'] }}</td>
+                            <td>{{ $o['total'] }}</td>
+                            <td class="owner-cap">{{ $o['date'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
 @endsection

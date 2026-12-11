@@ -16,6 +16,7 @@ namespace App\Support;
 
 use PDO;
 use Throwable;
+use function System\interlace;
 
 if (!defined ('basepath'))
 {

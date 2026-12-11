@@ -1,5 +1,5 @@
 <?php declare(strict_types=1);
-// Dashboard smoke check: seeds demo data, aggregates beranda/riwayat/menu/hpp,
+// Dashboard smoke check: seeds demo data, aggregates home/orders/menu/hpp,
 // renders views. Run: php tests/dashboard_check.php
 chdir (dirname (__DIR__).'/public');
 require dirname (__DIR__).'/public/index.php';
@@ -20,7 +20,7 @@ function check (string $label, callable $test): void
 }
 
 $d = new DashboardService ();
-$data = $d->beranda ();
+$data = $d->home ();
 
 check ('stats keys', fn () => isset ($data['stats']['today_orders'], $data['stats']['today_revenue'], $data['stats']['aov']));
 check ('trend has 7 days', fn () => count ($data['trend']) === 7);
@@ -30,22 +30,22 @@ check ('top items ranked', fn () => $data['topItems'][0]['rank'] === 1);
 check ('revenue formatted Rp', fn () => str_starts_with ($data['stats']['today_revenue'], 'Rp'));
 
 $html = ViewsService::render ('owner.index', $data, 'layouts/owner', null, 'private');
-check ('beranda renders layout shell', fn () => str_contains ($html, 'owner-app') && str_contains ($html, 'owner-stats'));
-check ('beranda renders table', fn () => str_contains ($html, 'table--striped'));
+check ('home renders layout shell', fn () => str_contains ($html, 'owner-app') && str_contains ($html, 'owner-stats'));
+check ('home renders table', fn () => str_contains ($html, 'table--striped'));
 check ('no directives leak', fn () => !str_contains ($html, '@foreach') && !str_contains ($html, '@section'));
-check ('beranda stat value present', fn () => str_contains ($html, $data['stats']['today_revenue']));
+check ('home stat value present', fn () => str_contains ($html, $data['stats']['today_revenue']));
 
-// --- riwayat page ---
-$r = $d->riwayat (30);
-check ('riwayat range=30 kept', fn () => $r['range'] === 30);
-check ('riwayat ranges list', fn () => $r['ranges'] === [7, 30]);
-check ('riwayat stats keys', fn () => isset ($r['stats']['orders'], $r['stats']['revenue'], $r['stats']['aov']));
-check ('riwayat 30d >= 7d order count', fn () => count ($d->riwayat (30)['orders']) >= count ($d->riwayat (7)['orders']));
-check ('riwayat junk range -> 7', fn () => $d->riwayat (99)['range'] === 7);
+// --- orders page ---
+$r = $d->orders (30);
+check ('orders range=30 kept', fn () => $r['range'] === 30);
+check ('orders ranges list', fn () => $r['ranges'] === [7, 30]);
+check ('orders stats keys', fn () => isset ($r['stats']['orders'], $r['stats']['revenue'], $r['stats']['aov']));
+check ('orders 30d >= 7d order count', fn () => count ($d->orders (30)['orders']) >= count ($d->orders (7)['orders']));
+check ('orders junk range -> 7', fn () => $d->orders (99)['range'] === 7);
 
-$h7 = ViewsService::render ('owner.riwayat', $d->riwayat (7), 'layouts/owner', null, 'private');
-check ('riwayat renders table', fn () => str_contains ($h7, 'Daftar Pesanan'));
-check ('riwayat active range link', fn () => str_contains ($h7, 'is-active'));
+$h7 = ViewsService::render ('owner.orders', $d->orders (7), 'layouts/owner', null, 'private');
+check ('orders renders table', fn () => str_contains ($h7, 'Daftar Pesanan'));
+check ('orders active range link', fn () => str_contains ($h7, 'is-active'));
 
 // --- menu + hpp pages ---
 $ms = new MenuService ();

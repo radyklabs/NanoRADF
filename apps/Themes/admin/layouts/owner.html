@@ -1,24 +1,105 @@
-{{-- Layout: Owner Dashboard. Standalone layout. --}}
+{{-- Layout: Owner Dashboard shell. Standalone (Drip terminal step).
+     Ported from BrewMetrics owner.body.html — SSR version, server routes.
+     Chrome: sidebar + topbar + content + bottomnav + more-sheet + dialogs + toast.
+     Active nav state driven by $active; assets via $bone_header / $bone_footer. --}}
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="{{ $theme ?? 'light' }}">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ $title ?? 'NanoRADF Owner' }}</title>
-{{! $nano_header !}}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title ?? 'Owner' }} · NanoRADF</title>
+    {{! $bone_header !}}
 </head>
-<body class="bone">
-    <header class="bone-header">
-        <a href="/" class="bone-header__brand">NanoRADF</a>
-    </header>
+<body class="bone" data-role="owner">
+    <div class="owner-app">
+        <aside class="owner-sidebar" id="ownerSidebar">
+            <div class="owner-sidebar__brand">NanoRADF<span>HPP Calculator</span></div>
+            <nav class="owner-nav" aria-label="Owner navigation">
+                <a @class(['owner-nav__item', 'is-active' => $active === 'beranda']) href="/owner" data-view="beranda"><svg class="owner-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Beranda</span></a>
 
-    <main class="bone-main">
-        @yield('content')
-    </main>
+                <div class="owner-nav__sec" data-sec="pos">
+                    <button class="owner-nav__group" type="button" data-toggle="pos" aria-expanded="true"><span>Operasional POS</span><svg class="owner-nav__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                    <div class="owner-nav__items" data-items="pos">
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'riwayat']) href="/owner/riwayat" data-view="riwayat"><span>Riwayat Pesanan</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'menu']) href="/owner/menu" data-view="menu"><span>Menu</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'hpp']) href="/owner/hpp" data-view="hpp"><span>HPP &amp; Margin</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'stok']) href="/owner/stok" data-view="stok"><span>Stok Bahan</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'pengeluaran']) href="/owner/pengeluaran" data-view="pengeluaran"><span>Pengeluaran</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'revers']) href="/owner/revers" data-view="revers"><span>Reverse Ojol</span></a>
+                    </div>
+                </div>
 
-    <footer class="bone-footer">
-        @include('UI.Components.copyright', ['holder' => 'NanoRADF'])
-    </footer>
-{{! $nano_footer !}}
+                <div class="owner-nav__sec" data-sec="biaya">
+                    <button class="owner-nav__group" type="button" data-toggle="biaya" aria-expanded="true"><span>Biaya &amp; Bahan</span><svg class="owner-nav__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                    <div class="owner-nav__items" data-items="biaya">
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'master']) href="/owner/master" data-view="master"><span>Kategori Bahan</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'bahan']) href="/owner/bahan" data-view="bahan"><span>Bahan Baku</span></a>
+                    </div>
+                </div>
+
+                <div class="owner-nav__sec" data-sec="formula">
+                    <button class="owner-nav__group" type="button" data-toggle="formula" aria-expanded="true"><span>Rasio Formula</span><svg class="owner-nav__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                    <div class="owner-nav__items" data-items="formula">
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'espresso']) href="/owner/espresso" data-view="espresso"><span>Espresso</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'pour']) href="/owner/pour" data-view="pour"><span>Pour Over</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'longblack']) href="/owner/longblack" data-view="longblack"><span>Long Black</span></a>
+                        <a @class(['owner-nav__item', 'owner-nav__sub', 'is-active' => $active === 'coldbrew']) href="/owner/coldbrew" data-view="coldbrew"><span>Cold Brew</span></a>
+                    </div>
+                </div>
+
+                <a @class(['owner-nav__item', 'is-active' => $active === 'bep']) href="/owner/bep" data-view="bep"><span>BEP Operasional</span></a>
+                <a @class(['owner-nav__item', 'is-active' => $active === 'sim']) href="/owner/sim" data-view="sim"><span>Simulator Modifier</span></a>
+                <a @class(['owner-nav__item', 'is-active' => $active === 'pengaturan']) href="/owner/pengaturan" data-view="pengaturan"><span>Pengaturan</span></a>
+                <a @class(['owner-nav__item', 'is-active' => $active === 'panduan']) href="/owner/panduan" data-view="panduan"><span>Panduan</span></a>
+            </nav>
+        </aside>
+
+        <div class="owner-main">
+            <header class="owner-topbar">
+                <h1 class="owner-topbar__title" id="viewTitle">{{ $title ?? 'Beranda' }}</h1>
+                <div class="owner-topbar__actions">
+                    <a class="btn btn--secondary btn--sm" href="/cashier">Halaman POS</a>
+                    <button type="button" class="btn btn--danger-outline btn--sm" data-owner-logout>Keluar</button>
+                </div>
+            </header>
+            <div class="owner-content" id="ownerContent">
+                @yield('content')
+            </div>
+        </div>
+    </div>
+
+    <nav class="owner-bottomnav" id="ownerBottomNav" aria-label="Bottom navigation">
+        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'beranda']) href="/owner" data-view="beranda"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Beranda</span></a>
+        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'riwayat']) href="/owner/riwayat" data-view="riwayat"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg><span>Pesanan</span></a>
+        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'stok']) href="/owner/stok" data-view="stok"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/></svg><span>Stok</span></a>
+        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'menu']) href="/owner/menu" data-view="menu"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 18H7z"/></svg><span>Menu</span></a>
+        <a @class(['owner-bottomnav__item', 'is-active' => $active === 'more']) href="#" data-view="more" id="ownerMoreToggle"><svg class="owner-bottomnav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Lainnya</span></a>
+    </nav>
+
+    <div class="owner-moresheet" id="ownerMoreSheet" hidden>
+        <div class="owner-moresheet__panel">
+            <a @class(['owner-nav__item', 'is-active' => $active === 'matrix']) href="/owner/matrix">Menu Engineering</a>
+            <a @class(['owner-nav__item', 'is-active' => $active === 'bep']) href="/owner/bep">BEP Operasional</a>
+            <a @class(['owner-nav__item', 'is-active' => $active === 'revers']) href="/owner/revers">Reverse Ojol</a>
+            <a @class(['owner-nav__item', 'is-active' => $active === 'sim']) href="/owner/sim">Simulator Modifier</a>
+            <a @class(['owner-nav__item', 'is-active' => $active === 'pengaturan']) href="/owner/pengaturan">Pengaturan</a>
+            <a @class(['owner-nav__item', 'is-active' => $active === 'panduan']) href="/owner/panduan">Panduan</a>
+            <button type="button" class="btn btn--secondary" id="ownerMoreClose" style="width:100%;margin-top:8px">Tutup</button>
+        </div>
+    </div>
+
+    <div class="owner-modal-backdrop" id="ownerModalBackdrop" hidden><div class="owner-modal" id="ownerModal"></div></div>
+    <dialog class="owner-dialog" id="ownerConfirmDialog">
+        <form method="dialog">
+            <h2 id="ownerConfirmTitle">Konfirmasi tindakan</h2>
+            <p id="ownerConfirmMessage"></p>
+            <div class="owner-dialog__actions">
+                <button class="btn btn--secondary" type="submit" value="cancel" autofocus>Batalkan</button>
+                <button class="btn btn--danger" id="ownerConfirmAction" type="submit" value="confirm">Lanjutkan</button>
+            </div>
+        </form>
+    </dialog>
+    <div class="owner-toast" id="ownerToast" role="alert" aria-live="polite" hidden></div>
+    {{! $bone_footer !}}
 </body>
 </html>

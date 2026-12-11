@@ -44,11 +44,19 @@ return [
         ['id' => 'ui-drawer',     'path' => '/system/js/drawer.js'],
         ['id' => 'ui-carousel',   'path' => '/system/js/carousel.js'],
         ['id' => 'ui-toggle',      'path' => '/system/js/toggle.js'],
+        ['id' => 'owner',         'path' => '/assets/js/owner.js'],
     ],
 
-    // Bone (backend) asset queues
-    'bone_enqueue_styles'  => [],
-    'bone_enqueue_scripts' => [],
+    // Owner dashboard chrome styles — registered so the bone surface can
+    // enqueue it. Resolves to apps/Themes/{bone_theme}/css/owner.css.
+    'register_styles' => [
+        ['id' => 'owner', 'path' => '/assets/css/owner.css'],
+    ],
+
+    // Bone (backend) asset queues — owner dashboard loads design-system
+    // tokens + owner chrome + owner enhancement script.
+    'bone_enqueue_styles'  => ['design-system', 'owner'],
+    'bone_enqueue_scripts' => ['owner'],
 
     // Assets mask URL patterns.
     'mask_urls' => [],

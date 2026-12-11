@@ -13,8 +13,9 @@ class OwnerController extends PrivateController
     public function index (): array
     {
         return $this->view ('owner.index', [
-            'title' => 'Owner Page',
-        ], 'layouts/owner/dashboard');
+            'title'  => 'Beranda',
+            'active' => 'beranda',
+        ], 'layouts/owner');
     }
 
     public function authorize (): bool

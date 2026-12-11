@@ -5,6 +5,7 @@ chdir (dirname (__DIR__).'/public');
 require dirname (__DIR__).'/public/index.php';
 
 use App\Services\DashboardService;
+use App\Services\ExpenseService;
 use App\Services\MenuService;
 use System\Services\ViewsService;
 
@@ -64,6 +65,18 @@ check ('menu view renders table', fn () => str_contains ($hm, 'Daftar Menu'));
 check ('menu badge tiers render', fn () => (bool) preg_match ('/badge--(success|warning|danger)/', $hm));
 $hh = ViewsService::render ('owner.hpp', $hpp, 'layouts/owner', null, 'private');
 check ('hpp view renders bars', fn () => str_contains ($hh, 'owner-mrow__fill'));
+
+// --- expenses page ---
+$es = new ExpenseService ();
+$exp = $es->expenses ();
+check ('expenses items non-empty', fn () => count ($exp['items']) > 0);
+check ('expenses categories non-empty', fn () => count ($exp['categories']) > 0);
+check ('expenses total is grand sum', fn () => str_starts_with ($exp['total'], 'Rp'));
+check ('expenses category pcts sum ~100', fn () => abs (array_sum (array_column ($exp['categories'], 'pct')) - 100) <= 1);
+
+$he = ViewsService::render ('owner.expenses', $exp, 'layouts/owner', null, 'private');
+check ('expenses view renders table', fn () => str_contains ($he, 'Rincian Pengeluaran'));
+check ('expenses view renders total', fn () => str_contains ($he, $exp['total']));
 
 echo "{$pass} passed, {$fail} failed\n";
 exit ($fail > 0 ? 1 : 0);

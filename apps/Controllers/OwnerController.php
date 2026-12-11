@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use System\Controllers\PrivateController;
 use App\Services\DashboardService;
+use App\Services\ExpenseService;
 use App\Services\MenuService;
 use System\Services\AuthService;
 
@@ -68,7 +69,7 @@ class OwnerController extends PrivateController
 
     public function expenses (): array
     {
-        return $this->page ('owner.expenses', 'Pengeluaran', 'expenses');
+        return $this->page ('owner.expenses', 'Pengeluaran', 'expenses', (new ExpenseService ())->expenses ());
     }
 
     public function categories (): array

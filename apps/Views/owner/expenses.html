@@ -1,5 +1,65 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">Pengeluaran — coming soon.</p>
+<div class="owner-page">
+
+    {{-- Summary: month + grand total --}}
+    <div class="owner-stats owner-stats--3">
+        <div class="card"><div class="card__body">
+            <p class="owner-stat__label">Periode</p>
+            <p class="owner-stat__value">{{ $month }}</p>
+        </div></div>
+        <div class="card"><div class="card__body">
+            <p class="owner-stat__label">Total Pengeluaran</p>
+            <p class="owner-stat__value">{{ $total }}</p>
+        </div></div>
+        <div class="card"><div class="card__body">
+            <p class="owner-stat__label">Kategori</p>
+            <p class="owner-stat__value">{{ count($categories) }}</p>
+        </div></div>
     </div>
+
+    {{-- Per-category breakdown bars --}}
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Per Kategori</h2></div>
+        <div class="card__body">
+            @foreach($categories as $c)
+                <div class="owner-mrow owner-mrow--money">
+                    <span class="owner-mrow__name">{{ $c['category'] }}</span>
+                    <div class="owner-mrow__track">
+                        <div class="owner-mrow__fill" style="width:{{ $c['pct'] }}%"></div>
+                    </div>
+                    <span class="owner-mrow__pct">{{ $c['total'] }}</span>
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- Line items --}}
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Rincian Pengeluaran</h2></div>
+        <div class="card__body">
+            @if(count($items) > 0)
+                <table class="table table--striped table--compact">
+                    <thead>
+                        <tr><th>Uraian</th><th>Kategori</th><th class="text-right">Jumlah</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($items as $it)
+                            <tr>
+                                <td>{{ $it['name'] }}</td>
+                                <td class="owner-cap">{{ $it['category'] }}</td>
+                                <td class="text-right">{{ $it['amount'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="2" class="owner-cap">Total</td><td class="text-right"><b>{{ $total }}</b></td></tr>
+                    </tfoot>
+                </table>
+            @else
+                <p class="owner-empty muted">Belum ada pengeluaran bulan ini.</p>
+            @endif
+        </div>
+    </div>
+
+</div>
 @endsection

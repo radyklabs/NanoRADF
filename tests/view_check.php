@@ -96,8 +96,22 @@ check ('comment-wrapped directive compiles', static fn (): bool => str_contains 
 
 echo "\nCache\n";
 
+// Mirrors DripService::isCacheDisabled(): when app.env is local/dev AND
+// app.debug=true, the compiled view cache is intentionally bypassed, so no
+// .php cache files are written. Only assert the cache exists when it is on.
+$cacheDisabled = in_array (getenv ('app.env') ?: 'local', ['local', 'dev'], true)
+    && getenv ('app.debug') === 'true';
+
 $cacheDir = basepath.'storage'.sep.'cache'.sep.'views';
-check ('compiled cache is written', static fn (): bool => is_dir ($cacheDir) && count (glob ($cacheDir.sep.'*.php')) > 0);
+if ($cacheDisabled)
+{
+    // Caching off — assert the bypass actually happened (no compiled files).
+    check ('compiled cache is bypassed in dev+debug', static fn (): bool => count (glob ($cacheDir.sep.'*.php')) === 0);
+}
+else
+{
+    check ('compiled cache is written', static fn (): bool => is_dir ($cacheDir) && count (glob ($cacheDir.sep.'*.php')) > 0);
+}
 
 echo "\n".($fail === 0 ? "PASS" : "FAIL")." — {$pass} passed, {$fail} failed\n";
 exit ($fail === 0 ? 0 : 1);

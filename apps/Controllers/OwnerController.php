@@ -7,6 +7,7 @@ use App\Services\BepService;
 use App\Services\DashboardService;
 use App\Services\ExpenseService;
 use App\Services\MaterialService;
+use App\Services\MatrixService;
 use App\Services\MenuService;
 use App\Services\RatioService;
 use App\Services\StockService;
@@ -165,7 +166,7 @@ class OwnerController extends PrivateController
 
     public function matrix (): array
     {
-        return $this->page ('owner.matrix', 'Menu Engineering', 'matrix');
+        return $this->page ('owner.matrix', 'Menu Engineering', 'matrix', (new MatrixService ())->matrix ());
     }
 
     public function espresso (): array

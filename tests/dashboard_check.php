@@ -8,6 +8,7 @@ use App\Services\BepService;
 use App\Services\DashboardService;
 use App\Services\ExpenseService;
 use App\Services\MaterialService;
+use App\Services\MatrixService;
 use App\Services\MenuService;
 use App\Services\RatioService;
 use App\Services\StockService;
@@ -158,6 +159,17 @@ $hr = ViewsService::render ('owner.ratio', $rs->ratio ('espresso'), 'layouts/own
 check ('ratio view renders recipe', fn () => str_contains ($hr, 'Resep'));
 check ('ratio view renders switcher', fn () => str_contains ($hr, '/owner/coldbrew'));
 check ('ratio qty not mangled (500 ml)', fn () => str_contains (ViewsService::render ('owner.ratio', $rs->ratio ('coldbrew'), 'layouts/owner', null, 'private'), '500 ml'));
+
+// --- matrix page ---
+$mx = (new MatrixService ())->matrix ();
+check ('matrix items non-empty', fn () => count ($mx['items']) > 0);
+check ('matrix counts sum to items', fn () => array_sum ($mx['counts']) === count ($mx['items']));
+check ('matrix quadrants valid', fn () => count (array_filter ($mx['items'], fn ($i) => in_array ($i['quadrant'], ['star','plowhorse','puzzle','dog'], true))) === count ($mx['items']));
+check ('matrix medians positive', fn () => $mx['median_qty'] > 0 && $mx['median_margin'] > 0);
+
+$hmx = ViewsService::render ('owner.matrix', $mx, 'layouts/owner', null, 'private');
+check ('matrix view renders table', fn () => str_contains ($hmx, 'Menu Engineering'));
+check ('matrix view renders quadrant badges', fn () => (bool) preg_match ('/badge--(success|warning|info|danger)/', $hmx));
 
 echo "{$pass} passed, {$fail} failed\n";
 exit ($fail > 0 ? 1 : 0);

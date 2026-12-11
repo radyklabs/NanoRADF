@@ -9,6 +9,7 @@ use App\Services\ExpenseService;
 use App\Services\MaterialService;
 use App\Services\MatrixService;
 use App\Services\MenuService;
+use App\Services\OjolService;
 use App\Services\RatioService;
 use App\Services\SimulatorService;
 use App\Services\StockService;
@@ -152,7 +153,17 @@ class OwnerController extends PrivateController
 
     public function ojolReversal (): array
     {
-        return $this->page ('owner.ojol-reversal', 'Reverse Ojol', 'ojol');
+        $svc = new OjolService ();
+
+        $gross  = max (0, (int) ($_GET['gross'] ?? 100000));
+        $pct    = (float) ($_GET['pct'] ?? 20);
+        $target = max (0, (int) ($_GET['target'] ?? 80000));
+        $rpct   = (float) ($_GET['rpct'] ?? 20);
+
+        return $this->page ('owner.ojol-reversal', 'Reverse Ojol', 'ojol', [
+            'fwd' => $svc->forward ($gross, $pct),
+            'rev' => $svc->reverse ($target, $rpct),
+        ]);
     }
 
     public function bep (): array

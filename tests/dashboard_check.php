@@ -10,6 +10,7 @@ use App\Services\ExpenseService;
 use App\Services\MaterialService;
 use App\Services\MatrixService;
 use App\Services\MenuService;
+use App\Services\OjolService;
 use App\Services\RatioService;
 use App\Services\SimulatorService;
 use App\Services\StockService;
@@ -184,6 +185,20 @@ check ('simulator clamps servings', fn () => $sim->simulate ('espresso', 999999)
 $hsim = ViewsService::render ('owner.simulator', $s10, 'layouts/owner', null, 'private');
 check ('simulator view renders form', fn () => str_contains ($hsim, 'Simulator Modifier'));
 check ('simulator view renders result', fn () => str_contains ($hsim, 'Hasil'));
+
+// --- ojol page ---
+$oj = new OjolService ();
+$fwd = $oj->forward (100000, 20);
+check ('ojol forward fee', fn () => $fwd['fee_raw'] === 20000);
+check ('ojol forward net', fn () => $fwd['net_raw'] === 80000);
+$rev = $oj->reverse (80000, 20);
+check ('ojol reverse gross', fn () => $rev['gross_raw'] === 100000);
+check ('ojol round-trip', fn () => $oj->forward ($rev['gross_raw'], 20)['net_raw'] === 80000);
+check ('ojol pct clamped', fn () => $oj->forward (100000, 150)['pct'] === 100.0);
+
+$hoj = ViewsService::render ('owner.ojol-reversal', ['title' => 'Reverse Ojol', 'active' => 'ojol', 'fwd' => $fwd, 'rev' => $rev], 'layouts/owner', null, 'private');
+check ('ojol view renders both calcs', fn () => str_contains ($hoj, 'Gross') && str_contains ($hoj, 'Target Net'));
+check ('ojol view has no PHP warnings', fn () => !str_contains ($hoj, 'Warning') && !str_contains ($hoj, 'Undefined array key'));
 
 echo "{$pass} passed, {$fail} failed\n";
 exit ($fail > 0 ? 1 : 0);

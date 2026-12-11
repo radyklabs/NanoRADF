@@ -1,5 +1,43 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">Reverse Ojol — coming soon.</p>
+<div class="owner-page">
+
+    {{-- Forward: gross -> net --}}
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Hitung Komisi (Gross → Net)</h2></div>
+        <div class="card__body">
+            <form method="get" action="/owner/ojol" class="owner-form">
+                <label class="owner-field">
+                    <span>Total Gross (Rp)</span>
+                    <input type="number" name="gross" min="0" step="100" value="{{ $fwd['gross_raw'] }}" required>
+                </label>
+                <label class="owner-field">
+                    <span>Komisi Platform (%)</span>
+                    <input type="number" name="pct" min="0" max="100" step="0.1" value="{{ $fwd['pct'] }}" required>
+                </label>
+                <button type="submit" class="btn btn--primary">Hitung</button>
+            </form>
+            <p class="owner-cap">Komisi: <b>{{ $fwd['fee'] }}</b> · Diterima bersih: <b>{{ $fwd['net'] }}</b> dari gross {{ $fwd['gross'] }}.</p>
+        </div>
     </div>
+
+    {{-- Reverse: target net -> gross --}}
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Target Net → Gross</h2></div>
+        <div class="card__body">
+            <form method="get" action="/owner/ojol" class="owner-form">
+                <label class="owner-field">
+                    <span>Target Diterima (Rp)</span>
+                    <input type="number" name="target" min="0" step="100" value="{{ $rev['net_raw'] }}" required>
+                </label>
+                <label class="owner-field">
+                    <span>Komisi Platform (%)</span>
+                    <input type="number" name="rpct" min="0" max="99.9" step="0.1" value="{{ $rev['pct'] }}" required>
+                </label>
+                <button type="submit" class="btn btn--primary">Hitung</button>
+            </form>
+            <p class="owner-cap">Harga gross yang perlu dipasang: <b>{{ $rev['gross'] }}</b> (komisi {{ $rev['fee'] }}) agar bersih {{ $rev['net'] }}.</p>
+        </div>
+    </div>
+
+</div>
 @endsection

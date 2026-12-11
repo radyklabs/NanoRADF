@@ -1,5 +1,56 @@
 @section('content')
-    <div class="owner-page">
-        <p class="owner-page__lead">Simulator Modifier — coming soon.</p>
+<div class="owner-page">
+
+    {{-- Simulator form --}}
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Simulator Modifier</h2></div>
+        <div class="card__body">
+            <form method="get" action="/owner/simulator" class="owner-form">
+                <label class="owner-field">
+                    <span>Minuman</span>
+                    <select name="drink">
+                        <option value="espresso" @if($drink === 'espresso')selected @endif>Espresso</option>
+                        <option value="pour" @if($drink === 'pour')selected @endif>Pour Over</option>
+                        <option value="longblack" @if($drink === 'longblack')selected @endif>Long Black</option>
+                        <option value="coldbrew" @if($drink === 'coldbrew')selected @endif>Cold Brew</option>
+                    </select>
+                </label>
+                <label class="owner-field">
+                    <span>Jumlah Porsi</span>
+                    <input type="number" name="servings" min="1" max="10000" value="{{ $servings }}" required>
+                </label>
+                <button type="submit" class="btn btn--primary">Hitung</button>
+            </form>
+        </div>
     </div>
+
+    {{-- Scaled result --}}
+    <div class="card owner-block">
+        <div class="card__header"><h2 class="card__title">Hasil — {{ $servings }} porsi {{ $drink }}</h2></div>
+        <div class="card__body">
+            @if(count($lines) > 0)
+                <table class="table table--striped table--compact">
+                    <thead>
+                        <tr><th>Bahan</th><th>Kebutuhan</th><th class="text-right">Biaya</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($lines as $l)
+                            <tr>
+                                <td><b>{{ $l['ingredient'] }}</b></td>
+                                <td>{{ $l['qty'] }}</td>
+                                <td class="text-right">{{ $l['cost'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="2" class="owner-cap">Total ({{ $per_serving }} / porsi)</td><td class="text-right"><b>{{ $total }}</b></td></tr>
+                    </tfoot>
+                </table>
+            @else
+                <p class="owner-empty muted">Belum ada resep untuk minuman ini.</p>
+            @endif
+        </div>
+    </div>
+
+</div>
 @endsection

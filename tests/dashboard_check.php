@@ -11,6 +11,7 @@ use App\Services\MaterialService;
 use App\Services\MatrixService;
 use App\Services\MenuService;
 use App\Services\RatioService;
+use App\Services\SimulatorService;
 use App\Services\StockService;
 use System\Services\ViewsService;
 
@@ -170,6 +171,19 @@ check ('matrix medians positive', fn () => $mx['median_qty'] > 0 && $mx['median_
 $hmx = ViewsService::render ('owner.matrix', $mx, 'layouts/owner', null, 'private');
 check ('matrix view renders table', fn () => str_contains ($hmx, 'Menu Engineering'));
 check ('matrix view renders quadrant badges', fn () => (bool) preg_match ('/badge--(success|warning|info|danger)/', $hmx));
+
+// --- simulator page ---
+$sim = new SimulatorService ();
+$s1 = $sim->simulate ('espresso', 1);
+$s10 = $sim->simulate ('espresso', 10);
+check ('simulator lines present', fn () => count ($s1['lines']) > 0);
+check ('simulator scales linearly', fn () => $s10['total_raw'] === $s1['total_raw'] * 10);
+check ('simulator per-serving stable', fn () => $s10['per_serving'] === $s1['per_serving']);
+check ('simulator clamps servings', fn () => $sim->simulate ('espresso', 999999)['servings'] === 10000);
+
+$hsim = ViewsService::render ('owner.simulator', $s10, 'layouts/owner', null, 'private');
+check ('simulator view renders form', fn () => str_contains ($hsim, 'Simulator Modifier'));
+check ('simulator view renders result', fn () => str_contains ($hsim, 'Hasil'));
 
 echo "{$pass} passed, {$fail} failed\n";
 exit ($fail > 0 ? 1 : 0);

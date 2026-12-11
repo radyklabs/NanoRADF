@@ -10,6 +10,7 @@ use App\Services\MaterialService;
 use App\Services\MatrixService;
 use App\Services\MenuService;
 use App\Services\RatioService;
+use App\Services\SimulatorService;
 use App\Services\StockService;
 use System\Services\AuthService;
 
@@ -161,7 +162,12 @@ class OwnerController extends PrivateController
 
     public function simulator (): array
     {
-        return $this->page ('owner.simulator', 'Simulator Modifier', 'simulator');
+        $drink = (string) ($_GET['drink'] ?? 'espresso');
+        if (!in_array ($drink, RatioService::DRINKS, true)) {$drink = 'espresso';}
+
+        $servings = max (1, min ((int) ($_GET['servings'] ?? 10), 10000));
+
+        return $this->page ('owner.simulator', 'Simulator Modifier', 'simulator', (new SimulatorService ())->simulate ($drink, $servings));
     }
 
     public function matrix (): array

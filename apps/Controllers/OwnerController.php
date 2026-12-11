@@ -10,13 +10,127 @@ class OwnerController extends PrivateController
     /** Where unauthenticated requests are redirected. App-controlled. */
     private const LOGIN_URL = '/auth/login';
 
+    /**
+     * Render an owner page into the owner shell layout.
+     *
+     * @param string $view   Dot-notation view name (owner.*)
+     * @param string $title  Topbar title
+     * @param string $active Active nav key (drives sidebar + bottomnav highlight)
+     * @return array{status:int, body:string, headers:list<string>}
+     */
+    private function page (string $view, string $title, string $active): array
+    {
+        return $this->view ($view, ['title' => $title, 'active' => $active], 'layouts/owner');
+    }
+
+    // --- Top-level pages ---
+
     public function index (): array
     {
-        return $this->view ('owner.index', [
-            'title'  => 'Beranda',
-            'active' => 'beranda',
-        ], 'layouts/owner');
+        return $this->page ('owner.index', 'Beranda', 'beranda');
     }
+
+    public function riwayat (): array
+    {
+        return $this->page ('owner.riwayat', 'Riwayat Pesanan', 'riwayat');
+    }
+
+    public function menu (): array
+    {
+        return $this->page ('owner.menu', 'Menu', 'menu');
+    }
+
+    public function menuEdit (): array
+    {
+        return $this->page ('owner.menu-edit', 'Edit Menu', 'menu');
+    }
+
+    public function hpp (): array
+    {
+        return $this->page ('owner.hpp', 'HPP & Margin', 'hpp');
+    }
+
+    public function stok (): array
+    {
+        return $this->page ('owner.stok', 'Stok Bahan', 'stok');
+    }
+
+    public function pengeluaran (): array
+    {
+        return $this->page ('owner.pengeluaran', 'Pengeluaran', 'pengeluaran');
+    }
+
+    public function master (): array
+    {
+        return $this->page ('owner.master', 'Kategori Bahan', 'master');
+    }
+
+    public function categoryAdd (): array
+    {
+        return $this->page ('owner.category-add', 'Tambah Kategori', 'master');
+    }
+
+    public function bahan (): array
+    {
+        return $this->page ('owner.bahan', 'Bahan Baku', 'bahan');
+    }
+
+    public function ingredientAdd (): array
+    {
+        return $this->page ('owner.ingredient-add', 'Tambah Bahan', 'bahan');
+    }
+
+    public function revers (): array
+    {
+        return $this->page ('owner.revers', 'Reverse Ojol', 'revers');
+    }
+
+    public function bep (): array
+    {
+        return $this->page ('owner.bep', 'BEP Operasional', 'bep');
+    }
+
+    public function sim (): array
+    {
+        return $this->page ('owner.sim', 'Simulator Modifier', 'sim');
+    }
+
+    public function matrix (): array
+    {
+        return $this->page ('owner.matrix', 'Menu Engineering', 'matrix');
+    }
+
+    public function espresso (): array
+    {
+        return $this->page ('owner.espresso', 'Espresso', 'espresso');
+    }
+
+    public function pour (): array
+    {
+        return $this->page ('owner.pour', 'Pour Over', 'pour');
+    }
+
+    public function longblack (): array
+    {
+        return $this->page ('owner.longblack', 'Long Black', 'longblack');
+    }
+
+    public function coldbrew (): array
+    {
+        return $this->page ('owner.coldbrew', 'Cold Brew', 'coldbrew');
+    }
+
+    public function pengaturan (): array
+    {
+        return $this->page ('owner.pengaturan', 'Pengaturan', 'pengaturan');
+    }
+
+    public function panduan (): array
+    {
+        return $this->page ('owner.panduan', 'Panduan', 'panduan');
+    }
+
+    // --- Auth gate ---
 
     public function authorize (): bool
     {

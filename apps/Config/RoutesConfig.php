@@ -38,6 +38,26 @@ return [
 
     '/owner' => [
         'GET /'                     => 'App\Controllers\OwnerController::index',
+        'GET /riwayat'              => 'App\Controllers\OwnerController::riwayat',
+        'GET /menu'                 => 'App\Controllers\OwnerController::menu',
+        'GET /menu/edit'            => 'App\Controllers\OwnerController::menuEdit',
+        'GET /hpp'                  => 'App\Controllers\OwnerController::hpp',
+        'GET /stok'                 => 'App\Controllers\OwnerController::stok',
+        'GET /pengeluaran'          => 'App\Controllers\OwnerController::pengeluaran',
+        'GET /master'               => 'App\Controllers\OwnerController::master',
+        'GET /master/category/add'  => 'App\Controllers\OwnerController::categoryAdd',
+        'GET /bahan'                => 'App\Controllers\OwnerController::bahan',
+        'GET /bahan/add'            => 'App\Controllers\OwnerController::ingredientAdd',
+        'GET /revers'               => 'App\Controllers\OwnerController::revers',
+        'GET /bep'                  => 'App\Controllers\OwnerController::bep',
+        'GET /sim'                  => 'App\Controllers\OwnerController::sim',
+        'GET /matrix'               => 'App\Controllers\OwnerController::matrix',
+        'GET /espresso'             => 'App\Controllers\OwnerController::espresso',
+        'GET /pour'                 => 'App\Controllers\OwnerController::pour',
+        'GET /longblack'            => 'App\Controllers\OwnerController::longblack',
+        'GET /coldbrew'             => 'App\Controllers\OwnerController::coldbrew',
+        'GET /pengaturan'           => 'App\Controllers\OwnerController::pengaturan',
+        'GET /panduan'              => 'App\Controllers\OwnerController::panduan',
     ],
 
     '/cashier' => [
